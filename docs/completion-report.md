@@ -53,7 +53,16 @@ Client production build succeeded.
 
 ## 11. Git commit history
 
-Recorded after commits are created.
+```text
+ec61eea docs: document architecture and application setup
+019f482 ci: configure automated quality checks
+9f9688f test: add integration and frontend tests
+72b5b48 feat: complete responsive application interface
+7f02504 feat: implement interviews and reminders
+bf8bf6d feat: implement job application management
+371c670 feat: implement authentication and user authorization
+ea0c540 chore: initialize MERN project structure
+```
 
 ## 12. GitHub repository URL
 
