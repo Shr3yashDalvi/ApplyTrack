@@ -79,6 +79,25 @@ describe('Reminders API', () => {
     expect(upcoming.body.data.reminders[0].title).toBe('Future follow-up');
   });
 
+  it('paginates reminders', async () => {
+    const { agent, csrfToken } = await authenticatedAgent();
+    for (let index = 0; index < 12; index += 1) {
+      await agent.post('/api/v1/reminders').set('x-csrf-token', csrfToken).send({
+        title: `Follow up ${index + 1}`,
+        dueAt: `2026-06-${String(index + 1).padStart(2, '0')}T09:00:00.000Z`,
+      });
+    }
+
+    const firstPage = await agent.get('/api/v1/reminders').query({ status: 'all', page: 1, limit: 10 });
+    const secondPage = await agent.get('/api/v1/reminders').query({ status: 'all', page: 2, limit: 10 });
+
+    expect(firstPage.body.data.reminders).toHaveLength(10);
+    expect(firstPage.body.data.pagination.total).toBe(12);
+    expect(firstPage.body.data.pagination.hasNextPage).toBe(true);
+    expect(secondPage.body.data.reminders).toHaveLength(2);
+    expect(secondPage.body.data.pagination.hasPreviousPage).toBe(true);
+  });
+
   it('enforces reminder ownership', async () => {
     const owner = await authenticatedAgent('owner@example.com');
     const created = await owner.agent.post('/api/v1/reminders').set('x-csrf-token', owner.csrfToken).send({

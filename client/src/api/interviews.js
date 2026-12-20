@@ -5,6 +5,20 @@ export async function listInterviews(params) {
   return response.data.data;
 }
 
+export async function listAllInterviews(params = {}) {
+  const limit = 50;
+  const firstPage = await listInterviews({ ...params, page: 1, limit });
+  const interviews = [...(firstPage.interviews || [])];
+  const totalPages = firstPage.pagination?.totalPages || 1;
+
+  for (let page = 2; page <= totalPages; page += 1) {
+    const nextPage = await listInterviews({ ...params, page, limit });
+    interviews.push(...(nextPage.interviews || []));
+  }
+
+  return { interviews, pagination: firstPage.pagination };
+}
+
 export async function createInterview(payload) {
   const response = await api.post('/api/v1/interviews', payload);
   return response.data.data.interview;

@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { LoginPage } from '../pages/LoginPage.jsx';
 import { RegisterPage } from '../pages/RegisterPage.jsx';
 
-vi.mock('../hooks/useAuth.jsx', () => ({
+vi.mock('../hooks/auth-context.js', () => ({
   useAuth: () => ({
     login: vi.fn(),
     register: vi.fn(),

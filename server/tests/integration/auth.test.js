@@ -90,6 +90,56 @@ describe('Authentication API', () => {
     expect(response.status).toBe(401);
   });
 
+  it('rejects cookie-authenticated mutations that skip CSRF by sending a dummy Bearer header', async () => {
+    const agent = request.agent(app);
+    await registerUser(agent);
+
+    const response = await agent
+      .post('/api/v1/applications')
+      .set('Authorization', 'Bearer dummy.token.value')
+      .send({
+        company: 'Northwind Labs',
+        jobTitle: 'Software Developer Intern',
+        jobType: 'Internship',
+        workMode: 'Hybrid',
+      });
+
+    expect(response.status).toBe(403);
+    expect(response.body.code).toBe('CSRF_INVALID');
+  });
+
+  it('changes the password and rejects the previous password', async () => {
+    const agent = request.agent(app);
+    const { csrfToken } = await registerUser(agent);
+
+    const changed = await agent
+      .patch('/api/v1/users/me/password')
+      .set('x-csrf-token', csrfToken)
+      .send({ currentPassword: 'Password1', newPassword: 'NewPass2' });
+    expect(changed.status).toBe(200);
+
+    await agent.post('/api/v1/auth/logout').set('x-csrf-token', csrfToken);
+
+    const oldLogin = await loginUser(request.agent(app), { password: 'Password1' });
+    expect(oldLogin.response.status).toBe(401);
+
+    const newLogin = await loginUser(request.agent(app), { password: 'NewPass2' });
+    expect(newLogin.response.status).toBe(200);
+  });
+
+  it('rejects a password change when the current password is wrong', async () => {
+    const agent = request.agent(app);
+    const { csrfToken } = await registerUser(agent);
+
+    const response = await agent
+      .patch('/api/v1/users/me/password')
+      .set('x-csrf-token', csrfToken)
+      .send({ currentPassword: 'WrongPass1', newPassword: 'NewPass2' });
+
+    expect(response.status).toBe(400);
+    expect(response.body.code).toBe('INVALID_CURRENT_PASSWORD');
+  });
+
   it('rejects an expired token', async () => {
     const token = jwt.sign({ sub: '507f1f77bcf86cd799439011' }, process.env.JWT_SECRET, {
       expiresIn: -10,

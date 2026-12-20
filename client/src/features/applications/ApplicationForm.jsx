@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { checkDuplicates } from '../../api/applications.js';
 import {
@@ -38,7 +38,7 @@ export function ApplicationForm({ initialValues, submitLabel, onSubmit, onCancel
   const {
     register,
     handleSubmit,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(applicationFormSchema),
@@ -51,12 +51,11 @@ export function ApplicationForm({ initialValues, submitLabel, onSubmit, onCancel
     },
   });
 
-  const company = watch('company');
-  const jobTitle = watch('jobTitle');
+  const company = useWatch({ control, name: 'company' });
+  const jobTitle = useWatch({ control, name: 'jobTitle' });
 
   useEffect(() => {
     if (!company || !jobTitle) {
-      setDuplicateWarning(null);
       return undefined;
     }
 
@@ -76,6 +75,8 @@ export function ApplicationForm({ initialValues, submitLabel, onSubmit, onCancel
     return () => clearTimeout(timeout);
   }, [company, jobTitle, initialValues?.id]);
 
+  const visibleDuplicateWarning = company && jobTitle ? duplicateWarning : null;
+
   return (
     <form
       className="space-y-4"
@@ -83,7 +84,7 @@ export function ApplicationForm({ initialValues, submitLabel, onSubmit, onCancel
         await onSubmit(toApplicationPayload(values));
       })}
     >
-      {duplicateWarning ? (
+      {visibleDuplicateWarning ? (
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800 dark:border-amber-900 dark:bg-amber-950 dark:text-amber-200">
           A similar application already exists for this company and job title. You can still save this if it is a
           different role or a legitimate re-application.

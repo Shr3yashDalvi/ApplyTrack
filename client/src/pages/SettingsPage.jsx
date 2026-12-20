@@ -5,8 +5,8 @@ import { changePassword, updateProfile } from '../api/auth.js';
 import { Button } from '../components/ui/button.jsx';
 import { Card } from '../components/ui/card.jsx';
 import { Input, Label, Select } from '../components/ui/input.jsx';
-import { useAuth } from '../hooks/useAuth.jsx';
-import { useTheme } from '../hooks/useTheme.jsx';
+import { useAuth } from '../hooks/auth-context.js';
+import { useTheme } from '../hooks/theme-context.js';
 import { getErrorMessage } from '../lib/utils.js';
 
 export function SettingsPage() {

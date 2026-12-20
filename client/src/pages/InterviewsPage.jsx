@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { listApplications } from '../api/applications.js';
-import { createInterview, deleteInterview, listInterviews, updateInterview } from '../api/interviews.js';
+import { listAllApplications } from '../api/applications.js';
+import { createInterview, deleteInterview, listAllInterviews, updateInterview } from '../api/interviews.js';
 import { Button } from '../components/ui/button.jsx';
 import { ConfirmDialog, Dialog } from '../components/ui/dialog.jsx';
 import { EmptyState, ErrorState, Skeleton } from '../components/ui/states.jsx';
@@ -31,11 +31,11 @@ export function InterviewsPage() {
 
   const interviewsQuery = useQuery({
     queryKey: ['interviews', timeframe],
-    queryFn: () => listInterviews({ timeframe, limit: 50 }),
+    queryFn: () => listAllInterviews({ timeframe }),
   });
   const applicationsQuery = useQuery({
     queryKey: ['applications', 'options'],
-    queryFn: () => listApplications({ limit: 50, sort: 'newest' }),
+    queryFn: () => listAllApplications({ sort: 'newest' }),
   });
 
   const invalidate = () => {

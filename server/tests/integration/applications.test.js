@@ -195,6 +195,104 @@ describe('Applications API', () => {
     expect(response.status).toBe(400);
   });
 
+  it('sorts applications with missing deadlines after dated deadlines', async () => {
+    const { agent, csrfToken } = await authenticatedAgent();
+    await createApplication(agent, csrfToken, { jobTitle: 'No deadline', deadline: null });
+    await createApplication(agent, csrfToken, { jobTitle: 'Soon', deadline: '2026-04-01' });
+    await createApplication(agent, csrfToken, { jobTitle: 'Later', deadline: '2026-05-01' });
+
+    const sorted = await agent.get('/api/v1/applications').query({ sort: 'deadline' });
+    expect(sorted.body.data.applications.map((application) => application.jobTitle)).toEqual([
+      'Soon',
+      'Later',
+      'No deadline',
+    ]);
+  });
+
+  it('ignores client-supplied ownership fields on create', async () => {
+    const { agent, csrfToken } = await authenticatedAgent();
+    const response = await agent
+      .post('/api/v1/applications')
+      .set('x-csrf-token', csrfToken)
+      .send({
+        ...sampleApplication(),
+        userId: '507f1f77bcf86cd799439011',
+        statusHistory: [{ previousStatus: null, newStatus: 'Accepted' }],
+      });
+
+    expect(response.status).toBe(201);
+    expect(response.body.data.application.userId).not.toBe('507f1f77bcf86cd799439011');
+    expect(response.body.data.application.statusHistory).toHaveLength(1);
+  });
+
+  it('treats regex characters in search as literal text', async () => {
+    const { agent, csrfToken } = await authenticatedAgent();
+    await createApplication(agent, csrfToken, { company: 'Acme (Labs)' });
+    const response = await agent.get('/api/v1/applications').query({ search: 'Acme (' });
+    expect(response.status).toBe(200);
+    expect(response.body.data.applications).toHaveLength(1);
+  });
+
+  it('deletes linked interviews and reminders with the application', async () => {
+    const { agent, csrfToken } = await authenticatedAgent();
+    const created = await createApplication(agent, csrfToken);
+    const applicationId = created.body.data.application.id;
+
+    await agent.post('/api/v1/interviews').set('x-csrf-token', csrfToken).send({
+      applicationId,
+      scheduledAt: '2026-04-10T10:00:00.000Z',
+      round: 'Round 1',
+      type: 'Technical',
+    });
+    await agent.post('/api/v1/reminders').set('x-csrf-token', csrfToken).send({
+      applicationId,
+      title: 'Follow up',
+      dueAt: '2026-04-11T10:00:00.000Z',
+    });
+
+    const deleted = await agent.delete(`/api/v1/applications/${applicationId}`).set('x-csrf-token', csrfToken);
+    expect(deleted.status).toBe(204);
+
+    const interviews = await agent.get('/api/v1/interviews');
+    const reminders = await agent.get('/api/v1/reminders');
+    expect(interviews.body.data.interviews).toHaveLength(0);
+    expect(reminders.body.data.reminders).toHaveLength(0);
+  });
+
+  it('stores blank and null salaries as empty instead of zero', async () => {
+    const { agent, csrfToken } = await authenticatedAgent();
+
+    const blank = await createApplication(agent, csrfToken, {
+      jobTitle: 'Blank Salary Role',
+      expectedSalary: '',
+    });
+    const missing = await createApplication(agent, csrfToken, {
+      jobTitle: 'Null Salary Role',
+      expectedSalary: null,
+    });
+    const zero = await createApplication(agent, csrfToken, {
+      jobTitle: 'Zero Salary Role',
+      expectedSalary: 0,
+    });
+
+    expect(blank.status).toBe(201);
+    expect(blank.body.data.application.expectedSalary).toBeNull();
+    expect(missing.status).toBe(201);
+    expect(missing.body.data.application.expectedSalary).toBeNull();
+    expect(zero.status).toBe(201);
+    expect(zero.body.data.application.expectedSalary).toBe(0);
+  });
+
+  it('neutralizes spreadsheet formulas in CSV export', async () => {
+    const { agent, csrfToken } = await authenticatedAgent();
+    await createApplication(agent, csrfToken, { company: '=CMD()', notes: '+SUM(A1)' });
+
+    const response = await agent.get('/api/v1/applications/export');
+    expect(response.status).toBe(200);
+    expect(response.text).toContain("'=CMD()");
+    expect(response.text).toContain("'+SUM(A1)");
+  });
+
   it('exports applications as CSV', async () => {
     const { agent, csrfToken } = await authenticatedAgent();
     await createApplication(agent, csrfToken, sampleApplication());

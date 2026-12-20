@@ -8,6 +8,7 @@ import {
 import mongoose from 'mongoose';
 import { Application } from '../models/Application.js';
 import { Interview } from '../models/Interview.js';
+import { startOfDay } from '../utils/dates.js';
 
 function toObjectId(userId) {
   return userId instanceof mongoose.Types.ObjectId ? userId : new mongoose.Types.ObjectId(userId);
@@ -20,7 +21,8 @@ function rate(numerator, denominator) {
 
 export async function getOverview(userId) {
   const now = new Date();
-  const inSevenDays = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+  // Deadlines are stored at UTC midnight, so a deadline remains upcoming for that UTC calendar day.
+  const today = startOfDay(now);
 
   const [
     totalApplications,
@@ -49,7 +51,7 @@ export async function getOverview(userId) {
     }),
     Application.countDocuments({
       userId,
-      deadline: { $gte: now, $lte: inSevenDays },
+      deadline: { $gte: today },
       status: { $nin: ['Rejected', 'Withdrawn', 'Accepted'] },
     }),
   ]);

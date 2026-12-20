@@ -3,7 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { ProtectedRoute } from '../routes/ProtectedRoute.jsx';
 
-vi.mock('../hooks/useAuth.jsx', () => ({
+vi.mock('../hooks/auth-context.js', () => ({
   useAuth: () => ({
     isAuthenticated: false,
     loading: false,

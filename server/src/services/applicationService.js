@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import { Application } from '../models/Application.js';
 import { Interview } from '../models/Interview.js';
 import { Reminder } from '../models/Reminder.js';
@@ -137,8 +138,27 @@ export async function listApplications(userId, query) {
     if (query.dateTo) filter.applicationDate.$lte = endOfDay(query.dateTo);
   }
 
+  const deadlineMatch = {
+    ...filter,
+    userId: userId instanceof mongoose.Types.ObjectId ? userId : new mongoose.Types.ObjectId(userId),
+  };
+
   const [items, total] = await Promise.all([
-    Application.find(filter).sort(buildSort(query.sort)).skip(skip).limit(limit),
+    query.sort === 'deadline'
+      ? Application.aggregate([
+          { $match: deadlineMatch },
+          {
+            $addFields: {
+              deadlineMissing: {
+                $cond: [{ $ifNull: ['$deadline', false] }, 0, 1],
+              },
+            },
+          },
+          { $sort: { deadlineMissing: 1, deadline: 1, createdAt: -1 } },
+          { $skip: skip },
+          { $limit: limit },
+        ])
+      : Application.find(filter).sort(buildSort(query.sort)).skip(skip).limit(limit),
     Application.countDocuments(filter),
   ]);
 
@@ -235,7 +255,10 @@ export async function exportApplicationsCsv(userId) {
   ];
 
   const escapeCsv = (value) => {
-    const text = value == null ? '' : String(value);
+    let text = value == null ? '' : String(value);
+    if (/^[=+\-@]/.test(text)) {
+      text = `'${text}`;
+    }
     if (/[",\n]/.test(text)) {
       return `"${text.replace(/"/g, '""')}"`;
     }

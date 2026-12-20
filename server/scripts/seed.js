@@ -34,12 +34,15 @@ async function seed() {
     await connectDatabase();
   }
 
-  await Promise.all([
-    User.deleteMany({ email: DEMO_EMAIL }),
-    Application.deleteMany({}),
-    Interview.deleteMany({}),
-    Reminder.deleteMany({}),
-  ]);
+  const existingDemo = await User.findOne({ email: DEMO_EMAIL });
+  if (existingDemo) {
+    await Promise.all([
+      Application.deleteMany({ userId: existingDemo._id }),
+      Interview.deleteMany({ userId: existingDemo._id }),
+      Reminder.deleteMany({ userId: existingDemo._id }),
+      User.deleteOne({ _id: existingDemo._id }),
+    ]);
+  }
 
   const user = await User.create({
     name: 'Demo Candidate',

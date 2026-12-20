@@ -31,7 +31,7 @@ export function DashboardPage() {
   });
   const deadlinesQuery = useQuery({
     queryKey: ['applications', 'deadlines'],
-    queryFn: () => listApplications({ sort: 'deadline', limit: 5 }),
+    queryFn: () => listApplications({ sort: 'deadline', limit: 50 }),
   });
 
   if (overviewQuery.isLoading) {
@@ -49,7 +49,13 @@ export function DashboardPage() {
   }
 
   const overview = overviewQuery.data;
-  const upcomingDeadlines = (deadlinesQuery.data?.applications || []).filter((application) => application.deadline);
+  const today = new Date();
+  today.setUTCHours(0, 0, 0, 0);
+  const upcomingDeadlines = (deadlinesQuery.data?.applications || []).filter((application) => {
+    if (!application.deadline) return false;
+    if (['Rejected', 'Withdrawn', 'Accepted'].includes(application.status)) return false;
+    return new Date(application.deadline) >= today;
+  }).slice(0, 5);
 
   return (
     <div className="space-y-6">

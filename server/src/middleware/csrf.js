@@ -1,4 +1,4 @@
-import { CSRF_COOKIE_NAME, CSRF_HEADER_NAME } from '../config/constants.js';
+import { AUTH_COOKIE_NAME, CSRF_COOKIE_NAME, CSRF_HEADER_NAME } from '../config/constants.js';
 import { AppError } from '../utils/AppError.js';
 
 const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
@@ -8,8 +8,12 @@ export function csrfProtection(req, _res, next) {
     return next();
   }
 
-  // Bearer-token API clients are not cookie-authenticated, so CSRF does not apply.
-  if (req.headers.authorization?.startsWith('Bearer ')) {
+  const hasSessionCookie = Boolean(req.cookies?.[AUTH_COOKIE_NAME]);
+  const hasBearer = req.headers.authorization?.startsWith('Bearer ');
+
+  // Skip CSRF only for bearer-only API clients. A dummy Authorization header
+  // must not bypass CSRF when the browser also sends the session cookie.
+  if (hasBearer && !hasSessionCookie) {
     return next();
   }
 

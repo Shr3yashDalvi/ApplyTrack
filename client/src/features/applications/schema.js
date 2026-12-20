@@ -29,7 +29,10 @@ export const applicationFormSchema = z.object({
 export function toApplicationPayload(values) {
   return {
     ...values,
-    expectedSalary: values.expectedSalary === '' || values.expectedSalary == null ? null : Number(values.expectedSalary),
+    expectedSalary:
+      values.expectedSalary === '' || values.expectedSalary == null || Number.isNaN(Number(values.expectedSalary))
+        ? null
+        : Number(values.expectedSalary),
     applicationDate: values.applicationDate || null,
     deadline: values.deadline || null,
   };

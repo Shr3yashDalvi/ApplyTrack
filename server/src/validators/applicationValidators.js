@@ -7,6 +7,12 @@ import {
 } from '../config/constants.js';
 import { objectIdSchema, optionalDateSchema, optionalEmailSchema, optionalUrlSchema } from './common.js';
 
+// z.coerce.number() turns '' and null into 0, so blank salaries must be matched first.
+const optionalSalarySchema = z
+  .union([z.null(), z.literal(''), z.coerce.number().min(0)])
+  .optional()
+  .transform((value) => (value === '' || value == null ? null : value));
+
 const applicationFields = {
   company: z.string().trim().min(1).max(120),
   jobTitle: z.string().trim().min(1).max(160),
@@ -18,7 +24,7 @@ const applicationFields = {
   source: z.string().trim().max(80).optional().default('Other'),
   applicationDate: optionalDateSchema,
   deadline: optionalDateSchema,
-  expectedSalary: z.union([z.coerce.number().min(0), z.null(), z.literal('')]).optional(),
+  expectedSalary: optionalSalarySchema,
   recruiterName: z.string().trim().max(120).optional().default(''),
   recruiterEmail: optionalEmailSchema.default(''),
   priority: z.enum(PRIORITIES).optional().default('Medium'),
@@ -28,8 +34,7 @@ const applicationFields = {
 
 export const createApplicationSchema = z.object(applicationFields).transform((value) => ({
   ...value,
-  expectedSalary:
-    value.expectedSalary === '' || value.expectedSalary === undefined ? null : value.expectedSalary,
+  expectedSalary: value.expectedSalary ?? null,
   recruiterEmail: value.recruiterEmail || '',
 }));
 
@@ -45,7 +50,7 @@ export const updateApplicationSchema = z
     source: z.string().trim().max(80).optional(),
     applicationDate: optionalDateSchema,
     deadline: optionalDateSchema,
-    expectedSalary: z.union([z.coerce.number().min(0), z.null(), z.literal('')]).optional(),
+    expectedSalary: optionalSalarySchema,
     recruiterName: z.string().trim().max(120).optional(),
     recruiterEmail: optionalEmailSchema,
     priority: z.enum(PRIORITIES).optional(),

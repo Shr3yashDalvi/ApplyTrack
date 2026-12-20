@@ -119,6 +119,15 @@ export function ApplicationsPage() {
 
   const applications = query.data?.applications || [];
   const pagination = query.data?.pagination;
+  const hasActiveFilters = Boolean(
+    filters.search ||
+      filters.status ||
+      filters.jobType ||
+      filters.priority ||
+      filters.workMode ||
+      filters.dateFrom ||
+      filters.dateTo,
+  );
 
   return (
     <div className="space-y-5">
@@ -189,16 +198,20 @@ export function ApplicationsPage() {
       {query.isError ? <ErrorState message={getErrorMessage(query.error)} onRetry={query.refetch} /> : null}
       {!query.isLoading && !query.isError && applications.length === 0 ? (
         <EmptyState
-          title="No applications yet"
-          description="Add your first role to start tracking progress, deadlines and interviews."
+          title={hasActiveFilters ? 'No matching applications' : 'No applications yet'}
+          description={
+            hasActiveFilters
+              ? 'Try a different search or filter to see more roles.'
+              : 'Add your first role to start tracking progress, deadlines and interviews.'
+          }
           action={<Button onClick={() => setFormOpen(true)}>Add application</Button>}
         />
       ) : null}
 
       {applications.length > 0 ? (
         <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-          <table className="min-w-full text-left text-sm">
-            <thead className="border-b border-slate-200 text-slate-500 dark:border-slate-800">
+          <table className="min-w-full text-left text-sm max-md:block">
+            <thead className="border-b border-slate-200 text-slate-500 dark:border-slate-800 max-md:hidden">
               <tr>
                 <th className="px-4 py-3 font-medium">Role</th>
                 <th className="px-4 py-3 font-medium">Status</th>
@@ -207,16 +220,20 @@ export function ApplicationsPage() {
                 <th className="px-4 py-3 font-medium">Actions</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="max-md:block max-md:space-y-3 max-md:p-3">
               {applications.map((application) => (
-                <tr key={application.id} className="border-b border-slate-100 dark:border-slate-800">
-                  <td className="px-4 py-3">
+                <tr
+                  key={application.id}
+                  className="border-b border-slate-100 dark:border-slate-800 max-md:block max-md:rounded-xl max-md:border max-md:border-slate-200 max-md:p-3 dark:max-md:border-slate-700"
+                >
+                  <td className="px-4 py-3 max-md:block max-md:px-0 max-md:py-1">
                     <Link to={`/applications/${application.id}`} className="font-medium text-brand-700 dark:text-brand-100">
                       {application.jobTitle}
                     </Link>
                     <p className="text-slate-500">{application.company}</p>
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3 max-md:block max-md:px-0 max-md:py-2">
+                    <p className="mb-1 text-xs font-medium uppercase tracking-wide text-slate-500 md:hidden">Status</p>
                     <div className="flex flex-col gap-2">
                       <StatusBadge status={application.status} />
                       <Select
@@ -230,11 +247,15 @@ export function ApplicationsPage() {
                       </Select>
                     </div>
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3 max-md:flex max-md:items-center max-md:justify-between max-md:px-0 max-md:py-2">
+                    <span className="text-xs font-medium uppercase tracking-wide text-slate-500 md:hidden">Priority</span>
                     <PriorityBadge priority={application.priority} />
                   </td>
-                  <td className="px-4 py-3">{formatDate(application.deadline)}</td>
-                  <td className="px-4 py-3">
+                  <td className="px-4 py-3 max-md:flex max-md:items-center max-md:justify-between max-md:px-0 max-md:py-2">
+                    <span className="text-xs font-medium uppercase tracking-wide text-slate-500 md:hidden">Deadline</span>
+                    <span>{formatDate(application.deadline)}</span>
+                  </td>
+                  <td className="px-4 py-3 max-md:block max-md:px-0 max-md:py-2">
                     <div className="flex gap-2">
                       <Button variant="secondary" onClick={() => setEditing(application)}>
                         Edit

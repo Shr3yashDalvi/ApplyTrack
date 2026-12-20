@@ -98,7 +98,7 @@ export function ApplicationDetailPage() {
         <p><span className="text-slate-500">Location:</span> {application.location || '—'}</p>
         <p><span className="text-slate-500">Source:</span> {application.source || '—'}</p>
         <p><span className="text-slate-500">Applied:</span> {formatDate(application.applicationDate)}</p>
-        <p><span className="text-slate-500">Salary:</span> {application.expectedSalary ?? '—'}</p>
+        <p><span className="text-slate-500">Salary:</span> {application.expectedSalary == null ? '—' : application.expectedSalary}</p>
         <p><span className="text-slate-500">Recruiter:</span> {application.recruiterName || '—'}</p>
         <p><span className="text-slate-500">Recruiter email:</span> {application.recruiterEmail || '—'}</p>
         <p className="md:col-span-2">

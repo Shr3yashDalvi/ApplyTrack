@@ -5,6 +5,20 @@ export async function listReminders(params) {
   return response.data.data;
 }
 
+export async function listAllReminders(params = {}) {
+  const limit = 50;
+  const firstPage = await listReminders({ ...params, page: 1, limit });
+  const reminders = [...(firstPage.reminders || [])];
+  const totalPages = firstPage.pagination?.totalPages || 1;
+
+  for (let page = 2; page <= totalPages; page += 1) {
+    const nextPage = await listReminders({ ...params, page, limit });
+    reminders.push(...(nextPage.reminders || []));
+  }
+
+  return { reminders, pagination: firstPage.pagination };
+}
+
 export async function createReminder(payload) {
   const response = await api.post('/api/v1/reminders', payload);
   return response.data.data.reminder;

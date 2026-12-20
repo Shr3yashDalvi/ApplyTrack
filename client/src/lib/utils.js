@@ -7,10 +7,12 @@ export function cn(...inputs) {
 
 export function formatDate(value) {
   if (!value) return '—';
+  // Date-only fields are stored at UTC midnight, so render the UTC calendar day.
   return new Date(value).toLocaleDateString(undefined, {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
+    timeZone: 'UTC',
   });
 }
 

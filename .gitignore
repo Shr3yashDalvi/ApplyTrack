@@ -47,3 +47,6 @@ tmp/
 
 # MongoDB memory server
 .mongodb-binaries/
+
+# Local persistent MongoDB data
+.data/

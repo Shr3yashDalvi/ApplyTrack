@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import { registerSchema } from '../features/auth/schemas.js';
-import { useAuth } from '../hooks/useAuth.jsx';
+import { useAuth } from '../hooks/auth-context.js';
 import { Button } from '../components/ui/button.jsx';
 import { FieldError, Input, Label } from '../components/ui/input.jsx';
 import { getErrorMessage } from '../lib/utils.js';

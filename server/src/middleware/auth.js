@@ -8,7 +8,9 @@ export async function authenticate(req, _res, next) {
     const bearer = req.headers.authorization?.startsWith('Bearer ')
       ? req.headers.authorization.slice(7)
       : null;
-    const token = req.cookies?.[AUTH_COOKIE_NAME] || bearer;
+    const cookieToken = req.cookies?.[AUTH_COOKIE_NAME] || null;
+    // Cookie sessions take precedence so a caller cannot swap identity by adding a Bearer header.
+    const token = cookieToken || bearer;
 
     if (!token) {
       throw unauthorized();

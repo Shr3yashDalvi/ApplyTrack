@@ -5,6 +5,23 @@ export async function listApplications(params) {
   return response.data.data;
 }
 
+export async function listAllApplications(params = {}) {
+  const limit = 50;
+  const firstPage = await listApplications({ ...params, page: 1, limit });
+  const applications = [...(firstPage.applications || [])];
+  const totalPages = firstPage.pagination?.totalPages || 1;
+
+  for (let page = 2; page <= totalPages; page += 1) {
+    const nextPage = await listApplications({ ...params, page, limit });
+    applications.push(...(nextPage.applications || []));
+  }
+
+  return {
+    applications,
+    pagination: firstPage.pagination,
+  };
+}
+
 export async function getApplication(id) {
   const response = await api.get(`/api/v1/applications/${id}`);
   return response.data.data.application;

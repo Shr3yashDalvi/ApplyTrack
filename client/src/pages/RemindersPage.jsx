@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { listApplications } from '../api/applications.js';
-import { createReminder, deleteReminder, listReminders, updateReminder } from '../api/reminders.js';
+import { listAllApplications } from '../api/applications.js';
+import { createReminder, deleteReminder, listAllReminders, updateReminder } from '../api/reminders.js';
 import { Button } from '../components/ui/button.jsx';
 import { ConfirmDialog, Dialog } from '../components/ui/dialog.jsx';
 import { EmptyState, ErrorState, Skeleton } from '../components/ui/states.jsx';
@@ -26,11 +26,11 @@ export function RemindersPage() {
 
   const remindersQuery = useQuery({
     queryKey: ['reminders', status],
-    queryFn: () => listReminders({ status, limit: 50 }),
+    queryFn: () => listAllReminders({ status }),
   });
   const applicationsQuery = useQuery({
     queryKey: ['applications', 'options'],
-    queryFn: () => listApplications({ limit: 50 }),
+    queryFn: () => listAllApplications(),
   });
 
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ['reminders'] });

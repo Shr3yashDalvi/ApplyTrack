@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { listApplications, updateApplicationStatus } from '../api/applications.js';
+import { listAllApplications, updateApplicationStatus } from '../api/applications.js';
 import { PriorityBadge, StatusBadge } from '../components/ui/badge.jsx';
 import { EmptyState, ErrorState, Skeleton } from '../components/ui/states.jsx';
 import { Input, Select } from '../components/ui/input.jsx';
@@ -17,10 +17,9 @@ export function BoardPage() {
   const query = useQuery({
     queryKey: ['applications', 'board', search, priority],
     queryFn: () =>
-      listApplications({
+      listAllApplications({
         search: search || undefined,
         priority: priority || undefined,
-        limit: 50,
         sort: 'newest',
       }),
   });

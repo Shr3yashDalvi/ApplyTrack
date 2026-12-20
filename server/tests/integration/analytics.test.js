@@ -85,6 +85,27 @@ describe('Analytics API', () => {
     expect(trends.body.data.trends.length).toBeGreaterThan(0);
   });
 
+  it('counts open deadlines from today onward as upcoming', async () => {
+    const { agent, csrfToken } = await authenticatedAgent();
+    const today = new Date();
+    const future = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const past = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    const todayValue = today.toISOString().slice(0, 10);
+
+    await createApplication(agent, csrfToken, { jobTitle: 'Future Deadline', deadline: future, status: 'Applied' });
+    await createApplication(agent, csrfToken, { jobTitle: 'Today Deadline', deadline: todayValue, status: 'Interview' });
+    await createApplication(agent, csrfToken, { jobTitle: 'Past Deadline', deadline: past, status: 'Applied' });
+    await createApplication(agent, csrfToken, {
+      jobTitle: 'Closed Deadline',
+      deadline: future,
+      status: 'Rejected',
+    });
+
+    const overview = await agent.get('/api/v1/analytics/overview');
+    expect(overview.status).toBe(200);
+    expect(overview.body.data.upcomingDeadlines).toBe(2);
+  });
+
   it('returns user-specific analytics only', async () => {
     const owner = await authenticatedAgent('owner@example.com');
     await createApplication(owner.agent, owner.csrfToken, { status: 'Applied' });

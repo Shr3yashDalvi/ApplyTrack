@@ -13,7 +13,7 @@ import {
   SquareKanban,
   X,
 } from 'lucide-react';
-import { useAuth } from '../hooks/useAuth.jsx';
+import { useAuth } from '../hooks/auth-context.js';
 import { Button } from '../components/ui/button.jsx';
 
 const NAV_ITEMS = [
@@ -101,7 +101,7 @@ export function AppLayout() {
           <Button variant="ghost" className="lg:hidden" onClick={() => setMobileOpen(true)} aria-label="Open navigation">
             <Menu className="h-5 w-5" />
           </Button>
-          <form onSubmit={handleSearch} className="relative max-w-md flex-1">
+          <form onSubmit={handleSearch} className="relative min-w-0 max-w-md flex-1">
             <Search className="pointer-events-none absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
             <input
               value={search}
@@ -119,7 +119,8 @@ export function AppLayout() {
               aria-haspopup="menu"
               aria-expanded={menuOpen}
             >
-              {user?.name}
+              <span className="hidden max-w-40 truncate sm:inline">{user?.name}</span>
+              <span className="sm:hidden">Account</span>
             </button>
             {menuOpen ? (
               <div role="menu" className="absolute right-0 mt-2 w-44 rounded-lg border border-slate-200 bg-white p-1 shadow-lg dark:border-slate-700 dark:bg-slate-900">
