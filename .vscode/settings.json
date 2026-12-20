@@ -1,0 +1,12 @@
+{
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  },
+  "files.eol": "\n",
+  "code0.repoScanRoots": ["D:\\FASTAPI PROJECTS"],
+  "code0.providerPaths": {
+    "cursor": "C:\\Users\\Shreyash Dalvi\\AppData\\Local\\cursor-agent\\cursor-agent.cmd"
+  }
+}
