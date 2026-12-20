@@ -62,7 +62,9 @@ This avoids orphaned interview and reminder records.
 
 ## Date handling
 
-Dates are stored as MongoDB `Date` values in UTC. The API accepts ISO dates and datetimes. The client renders values in the browser locale and converts `datetime-local` inputs to ISO strings before submit.
+Dates are stored as MongoDB `Date` values in UTC. The API accepts ISO dates and datetimes. Date-only fields such as application date and deadline are rendered as the stored UTC calendar day. Datetime fields such as interviews and reminders are rendered in the browser locale. The client converts `datetime-local` inputs to ISO strings before submit.
+
+Local development can use a persistent MongoDB URI or `MONGODB_URI=memory`. Memory mode is for convenience and automated tests. It does not persist data after the API process stops. Production rejects memory mode.
 
 ## Analytics definitions
 

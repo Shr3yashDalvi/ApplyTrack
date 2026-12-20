@@ -6,21 +6,23 @@ Core application development, automated tests, local browser verification, docum
 
 The assessment is **not fully submission-ready** because:
 
-- Code0 activities are pending developer verification
-- Live deployment is pending hosting credentials
-- GitHub push status is recorded after the push attempt
+- Code0 activities are pending
+- Candidate independent review is not documented
+- Live deployment is pending hosting credentials and is optional
 
 ## 2. Implemented features
 
-Authentication, profile settings, application CRUD, status history, duplicate warnings, board, interviews, reminders, analytics, search/filter/sort/pagination, CSV export, light/dark themes and responsive layout.
+Authentication, password change, profile settings, application CRUD, status history, duplicate warnings, board, interviews, reminders, analytics, search/filter/sort/pagination, CSV export, light/dark themes and responsive layout.
 
 ## 3. Architecture summary
 
-React/Vite client, Express API, MongoDB/Mongoose, JWT cookies, CSRF protection, service layer and centralized validation.
+React/Vite client, Express API, MongoDB/Mongoose, JWT cookies, CSRF protection, service layer and centralized validation. Route pages are lazy loaded.
 
 ## 4. Database models
 
 User, Application, Interview, Reminder.
+
+Local verification used persistent MongoDB on `127.0.0.1:27017`. Automated tests continue to use MongoDB Memory Server. `MONGODB_URI=memory` remains available for temporary local development.
 
 ## 5. API endpoint summary
 
@@ -28,41 +30,34 @@ See `docs/api-reference.md`.
 
 ## 6. Backend test results
 
-6 files, 33 tests passed.
+6 files, 46 tests passed.
 
 ## 7. Frontend test results
 
-5 files, 9 tests passed.
+7 files, 11 tests passed.
 
 ## 8. Lint results
 
-0 errors. 3 non-blocking client warnings.
+0 errors. 0 warnings.
 
 ## 9. Production build results
 
-Client production build succeeded.
+Client production build succeeded. Main JavaScript chunk: 426.45 kB. Analytics chunk: 464.51 kB.
 
 ## 10. Security checks performed
 
 - bcrypt hashing
 - HTTP-only JWT cookies and CSRF
+- CSRF bypass blocked when a dummy Bearer header is sent with a session cookie
 - Helmet, CORS, rate limiting, body limits
 - Zod validation and ownership checks
-- `npm audit --omit=dev` reported 0 vulnerabilities
+- CSV formula neutralization
+- `npm audit` and `npm audit --omit=dev` reported 0 vulnerabilities
 - `.env` files are gitignored
 
 ## 11. Git commit history
 
-```text
-ec61eea docs: document architecture and application setup
-019f482 ci: configure automated quality checks
-9f9688f test: add integration and frontend tests
-72b5b48 feat: complete responsive application interface
-7f02504 feat: implement interviews and reminders
-bf8bf6d feat: implement job application management
-371c670 feat: implement authentication and user authorization
-ea0c540 chore: initialize MERN project structure
-```
+This report is updated before the latest commit. See `git log` for the final history after push.
 
 ## 12. GitHub repository URL
 
@@ -78,9 +73,9 @@ See `docs/known-limitations.md`.
 
 ## 15. Pending human activities
 
-- Sign in to Frigga/Code0
-- Sign in to `cursor-agent` or connect OpenRouter
+- Configure a working Code0 provider
 - Complete five Code0 reviews
+- Independently verify those reviews
 - Provide Atlas/Render/Vercel credentials if live deployment is required
 - Review and send the submission email only after Code0 verification
 
@@ -100,14 +95,7 @@ All five activities in `docs/code0-development-log.md`.
 
 ## 18. Interview preparation summary
 
-Be ready to explain:
-
-- Why JWT cookies and CSRF are used together
-- How user isolation is enforced
-- How status history avoids duplicate entries
-- How conversion rates exclude Saved applications
-- How application deletion cascades to interviews and reminders
-- How tests isolate MongoDB with Memory Server
+See `docs/interview-preparation.md`.
 
 ## 19. Submission email draft
 
@@ -124,9 +112,9 @@ I built ApplyTrack, a MERN job application management platform. The application 
 
 Repository: https://github.com/Shr3yashDalvi/ApplyTrack
 
-A live demonstration URL is not available yet.
+A live demonstration URL is not available yet. The repository README includes local setup instructions and screenshots captured from the running application.
 
-I will mention Code0 usage only after completing and verifying the required extension activities.
+I will describe Code0 usage only after completing and verifying the required extension activities.
 
 Regards,  
 Shreyash Prabhakar Dalvi

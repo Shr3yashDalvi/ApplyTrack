@@ -48,7 +48,7 @@ The repository is a monorepo:
 - `server/` contains the Express API, models, validators and tests
 - `docs/` contains architecture, API, testing and assessment notes
 
-Controllers stay thin. Business rules live in services. Validation is centralized with Zod. Every protected query is scoped by the authenticated user ID.
+Controllers stay thin. Business rules live in services. Validation is centralized with Zod. Every protected query is scoped by the authenticated user ID. Route pages are loaded lazily so the analytics chart library is not part of the initial bundle.
 
 ## Core user workflows
 
@@ -89,7 +89,7 @@ COOKIE_SECURE=false
 COOKIE_SAME_SITE=lax
 ```
 
-For local development without MongoDB installed, `MONGODB_URI=memory` starts an in-memory database. Data is not persisted in that mode.
+Use a local MongoDB server or MongoDB Atlas when records must survive API restarts. For local development without MongoDB installed, `MONGODB_URI=memory` starts an in-memory database. Data is not persisted in that mode. Automated tests always use MongoDB Memory Server.
 
 `client/.env`
 
@@ -114,6 +114,8 @@ copy client\.env.example client\.env
 
 On macOS or Linux use `cp` instead of `copy`.
 
+If MongoDB is installed locally, start it and keep `MONGODB_URI=mongodb://127.0.0.1:27017/applytrack`. If MongoDB is not installed, set `MONGODB_URI=memory` for a temporary local database.
+
 ## Run the application
 
 ```bash
@@ -129,7 +131,7 @@ Optional development seed, using fictional data only:
 npm run seed
 ```
 
-Demo seed login: `demo.applytrack@example.com` / `DemoPass1`
+The seed script replaces only the fictional demo account and its records. Demo seed login: `demo.applytrack@example.com` / `DemoPass1`
 
 ## Testing commands
 
@@ -148,28 +150,35 @@ npm run test:client
 
 ## Actual test results
 
-Executed locally on 20 December 2026:
+Executed locally on 20 December 2026 after the latest review fixes:
 
-- Backend: 6 test files, 33 tests passed
-- Frontend: 5 test files, 9 tests passed
-- Lint: passed with 0 errors and 3 non-blocking client warnings
+- Backend: 6 test files, 46 tests passed
+- Frontend: 7 test files, 11 tests passed
+- Lint: passed with 0 errors and 0 warnings
 - Production frontend build: succeeded
+- `npm audit` and `npm audit --omit=dev`: 0 vulnerabilities
 
-Browser workflow verified against the local app:
+The production build split route pages into separate chunks. The main JavaScript chunk was 426.45 kB and the analytics chunk was 464.51 kB.
 
-register → create application → update status → schedule interview → create reminder → view analytics → delete application → logout → login
+Browser and API workflow verified against the local app:
+
+register → password change → create application → update status → schedule interview → create reminder → view analytics → CSV export → delete application → logout → login
+
+A fictional record also remained available after the API process was restarted against local persistent MongoDB.
 
 ## Screenshots
 
-Captured from the running local application:
+Captured from the running local application with fictional demonstration data:
 
 ![Login](docs/screenshots/login.png)
+![Registration](docs/screenshots/register.png)
 ![Dashboard](docs/screenshots/dashboard.png)
 ![Applications](docs/screenshots/applications.png)
 ![Application board](docs/screenshots/board.png)
 ![Interviews](docs/screenshots/interviews.png)
 ![Reminders](docs/screenshots/reminders.png)
 ![Analytics](docs/screenshots/analytics.png)
+![Settings](docs/screenshots/settings.png)
 ![Mobile applications](docs/screenshots/applications-mobile.png)
 
 ## API overview
@@ -204,18 +213,21 @@ erDiagram
 - Passwords are hashed with bcrypt
 - JWTs are stored in HTTP-only cookies and expire
 - Mutating cookie-authenticated requests require a CSRF token
+- A dummy Bearer header cannot skip CSRF while a session cookie is present
 - CORS is restricted to `CLIENT_URL`
 - Helmet, rate limiting, body size limits and Zod validation are enabled
 - Writable fields are allowlisted
 - Cross-user access returns 404 rather than another user's data
+- CSV export prefixes spreadsheet formula characters
 - `.env` files are gitignored
 
 ## Known limitations
 
 - Live Vercel/Render deployment is pending until hosting credentials are provided
-- Local `MONGODB_URI=memory` does not persist data across restarts
+- `MONGODB_URI=memory` does not persist data across restarts
 - Reminders are in-app only; email and push notifications are not implemented
-- Code0 review activities remain pending developer verification
+- Code0 review activities remain pending because no Code0 provider returned a completed review
+- The analytics route still loads a chart chunk of about 465 kB
 
 See [docs/known-limitations.md](docs/known-limitations.md).
 
@@ -254,9 +266,11 @@ Live deployment URLs are not available yet.
 
 ## Actual AI development experience using Code0
 
-Code0 (`frigga.code0` 2.3.5) is installed in VS Code. Cursor Agent CLI `2026.12.15-99da7c2` was installed and is detected as `cursor-agent`. The CLI is not signed in yet, and the five mandatory Code0 review activities have **not** been performed.
+Code0 (`frigga.code0` 2.3.5) is installed in VS Code. A Code0 session titled as an Activity 1 database review was opened for this repository. The only recorded result from that session is an error that GitHub Copilot CLI is not installed. No Code0 review findings, accepted changes or candidate verification are claimed.
 
-This section will be updated only after those activities are actually completed in Code0. See [docs/code0-development-log.md](docs/code0-development-log.md).
+Cursor Agent CLI `2026.12.15-99da7c2` is installed and still reports `Not logged in`. The five mandatory Code0 review activities have **not** been completed.
+
+This section will be updated only after those activities are actually completed in Code0 and independently verified. See [docs/code0-development-log.md](docs/code0-development-log.md).
 
 ## Code0 development tasks prepared for verification
 
