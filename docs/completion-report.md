@@ -64,18 +64,17 @@ The README includes the project description, features, technologies, architectur
 
 ## 11. Latest GitHub commit
 
-Activity and documentation commits already on `origin/main`:
-
 - `726d273` — Activity 4 error-handling improvements
 - `661cc2c` — Activity 5 regression tests
 - `b296a2d` — `docs: record Activities 3 to 5, verification results, and submission notes`
+- `7e6fc76` — `docs: record confirmed GitHub commit and Actions result`
 
-A later report-only commit records the confirmed `b296a2d` CI result. Confirm the current HEAD with `git rev-parse HEAD`.
+Local `HEAD` and `origin/main` both resolved to `7e6fc7634453fa1173db912a294a51952da0746a` after that push. A later report-only commit may exist after this file records that result. Confirm the current HEAD with `git rev-parse HEAD`.
 
 ## 12. GitHub Actions result
 
-CI run for `b296a2d`: completed / success  
-https://github.com/Shr3yashDalvi/ApplyTrack/actions/runs/50735614678
+- CI for `b296a2d`: completed / success — https://github.com/Shr3yashDalvi/ApplyTrack/actions/runs/50735614678
+- CI for `7e6fc76`: completed / success — https://github.com/Shr3yashDalvi/ApplyTrack/actions/runs/50736005917
 
 ## 13. Remaining limitations
 
