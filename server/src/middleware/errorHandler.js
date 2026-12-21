@@ -56,7 +56,7 @@ export function errorHandler(err, _req, res, _next) {
   return sendError(res, {
     statusCode,
     message,
-    code: err.code || (statusCode >= 500 ? 'INTERNAL_SERVER_ERROR' : 'REQUEST_ERROR'),
+    code: statusCode >= 500 ? 'INTERNAL_SERVER_ERROR' : err.code || 'REQUEST_ERROR',
     details: statusCode >= 500 ? undefined : err.details,
   });
 }

@@ -4,7 +4,15 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import { ApplicationsPage } from '../pages/ApplicationsPage.jsx';
-import { listApplications } from '../api/applications.js';
+import { exportApplications, listApplications } from '../api/applications.js';
+import { toast } from 'sonner';
+
+vi.mock('sonner', () => ({
+  toast: {
+    success: vi.fn(),
+    error: vi.fn(),
+  },
+}));
 
 vi.mock('../api/applications.js', () => ({
   listApplications: vi.fn(),
@@ -85,5 +93,39 @@ describe('Applications page', () => {
 
     await user.click(screen.getByRole('button', { name: 'Next' }));
     expect(listApplications).toHaveBeenCalledWith(expect.objectContaining({ page: 2 }));
+  });
+
+  it('downloads a CSV export on success', async () => {
+    const user = userEvent.setup();
+    listApplications.mockResolvedValue({ applications: [], pagination: { page: 1, totalPages: 0 } });
+    exportApplications.mockResolvedValue(new Blob(['company,jobTitle'], { type: 'text/csv' }));
+    const createObjectURL = vi.fn(() => 'blob:csv');
+    const revokeObjectURL = vi.fn();
+    vi.stubGlobal('URL', { createObjectURL, revokeObjectURL });
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
+    renderPage();
+    expect(await screen.findByText('No applications yet')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Export CSV' }));
+
+    expect(exportApplications).toHaveBeenCalled();
+    expect(createObjectURL).toHaveBeenCalled();
+    expect(click).toHaveBeenCalled();
+    click.mockRestore();
+    vi.unstubAllGlobals();
+  });
+
+  it('shows the API message when CSV export fails', async () => {
+    const user = userEvent.setup();
+    listApplications.mockResolvedValue({ applications: [], pagination: { page: 1, totalPages: 0 } });
+    exportApplications.mockRejectedValue({
+      response: { data: { message: 'Unable to export applications', code: 'EXPORT_FAILED' } },
+    });
+
+    renderPage();
+    expect(await screen.findByText('No applications yet')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Export CSV' }));
+
+    expect(toast.error).toHaveBeenCalledWith('Unable to export applications');
   });
 });

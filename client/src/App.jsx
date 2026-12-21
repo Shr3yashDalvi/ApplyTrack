@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { Toaster } from 'sonner';
 import { AuthProvider } from './hooks/useAuth.jsx';
@@ -7,6 +7,7 @@ import { ThemeProvider } from './hooks/useTheme.jsx';
 import { AppLayout } from './layouts/AppLayout.jsx';
 import { ProtectedRoute, PublicOnlyRoute } from './routes/ProtectedRoute.jsx';
 import { Skeleton } from './components/ui/states.jsx';
+import { queryClient } from './lib/queryClient.js';
 
 const LoginPage = lazy(() => import('./pages/LoginPage.jsx').then((module) => ({ default: module.LoginPage })));
 const RegisterPage = lazy(() => import('./pages/RegisterPage.jsx').then((module) => ({ default: module.RegisterPage })));
@@ -22,15 +23,6 @@ const InterviewsPage = lazy(() => import('./pages/InterviewsPage.jsx').then((mod
 const RemindersPage = lazy(() => import('./pages/RemindersPage.jsx').then((module) => ({ default: module.RemindersPage })));
 const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage.jsx').then((module) => ({ default: module.AnalyticsPage })));
 const SettingsPage = lazy(() => import('./pages/SettingsPage.jsx').then((module) => ({ default: module.SettingsPage })));
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      retry: 1,
-      refetchOnWindowFocus: false,
-    },
-  },
-});
 
 function PageFallback() {
   return (

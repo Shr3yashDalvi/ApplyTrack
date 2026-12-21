@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { getCurrentUser, login as loginRequest, logout as logoutRequest, register as registerRequest } from '../api/auth.js';
 import { fetchCsrf } from '../api/auth.js';
+import { setCsrfToken } from '../api/client.js';
+import { resetSessionExpiry, setSessionExpiredHandler } from '../api/session.js';
+import { queryClient } from '../lib/queryClient.js';
 import { AuthContext } from './auth-context.js';
 
 export function AuthProvider({ children }) {
@@ -28,6 +31,16 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
+  useEffect(() => {
+    setSessionExpiredHandler(() => {
+      setCsrfToken(null);
+      queryClient.clear();
+      setUser(null);
+    });
+
+    return () => setSessionExpiredHandler(null);
+  }, []);
+
   const value = useMemo(
     () => ({
       user,
@@ -35,16 +48,21 @@ export function AuthProvider({ children }) {
       isAuthenticated: Boolean(user),
       async login(payload) {
         const nextUser = await loginRequest(payload);
+        resetSessionExpiry();
         setUser(nextUser);
         return nextUser;
       },
       async register(payload) {
         const nextUser = await registerRequest(payload);
+        resetSessionExpiry();
         setUser(nextUser);
         return nextUser;
       },
       async logout() {
         await logoutRequest();
+        resetSessionExpiry();
+        setCsrfToken(null);
+        queryClient.clear();
         setUser(null);
       },
       setUser,

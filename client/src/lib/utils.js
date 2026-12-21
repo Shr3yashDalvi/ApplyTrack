@@ -41,5 +41,9 @@ export function toDateTimeLocalValue(value) {
 }
 
 export function getErrorMessage(error, fallback = 'Something went wrong') {
-  return error?.response?.data?.message || error?.message || fallback;
+  const data = error?.response?.data;
+  if (data && typeof data === 'object' && !(typeof Blob !== 'undefined' && data instanceof Blob) && data.message) {
+    return data.message;
+  }
+  return error?.message || fallback;
 }
