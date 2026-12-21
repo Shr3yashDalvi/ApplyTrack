@@ -94,13 +94,23 @@ export function ApplicationForm({ initialValues, submitLabel, onSubmit, onCancel
       <div className="grid gap-4 md:grid-cols-2">
         <div>
           <Label htmlFor="company">Company</Label>
-          <Input id="company" {...register('company')} />
-          <FieldError message={errors.company?.message} />
+          <Input
+            id="company"
+            aria-invalid={Boolean(errors.company)}
+            aria-describedby={errors.company ? 'company-error' : undefined}
+            {...register('company')}
+          />
+          <FieldError id="company-error" message={errors.company?.message} />
         </div>
         <div>
           <Label htmlFor="jobTitle">Job title</Label>
-          <Input id="jobTitle" {...register('jobTitle')} />
-          <FieldError message={errors.jobTitle?.message} />
+          <Input
+            id="jobTitle"
+            aria-invalid={Boolean(errors.jobTitle)}
+            aria-describedby={errors.jobTitle ? 'job-title-error' : undefined}
+            {...register('jobTitle')}
+          />
+          <FieldError id="job-title-error" message={errors.jobTitle?.message} />
         </div>
         <div>
           <Label htmlFor="jobType">Job type</Label>
@@ -156,8 +166,13 @@ export function ApplicationForm({ initialValues, submitLabel, onSubmit, onCancel
         </div>
         <div>
           <Label htmlFor="jobUrl">Job posting URL</Label>
-          <Input id="jobUrl" {...register('jobUrl')} />
-          <FieldError message={errors.jobUrl?.message} />
+          <Input
+            id="jobUrl"
+            aria-invalid={Boolean(errors.jobUrl)}
+            aria-describedby={errors.jobUrl ? 'job-url-error' : undefined}
+            {...register('jobUrl')}
+          />
+          <FieldError id="job-url-error" message={errors.jobUrl?.message} />
         </div>
         <div>
           <Label htmlFor="expectedSalary">Expected salary</Label>
@@ -169,8 +184,14 @@ export function ApplicationForm({ initialValues, submitLabel, onSubmit, onCancel
         </div>
         <div>
           <Label htmlFor="recruiterEmail">Recruiter email</Label>
-          <Input id="recruiterEmail" type="email" {...register('recruiterEmail')} />
-          <FieldError message={errors.recruiterEmail?.message} />
+          <Input
+            id="recruiterEmail"
+            type="email"
+            aria-invalid={Boolean(errors.recruiterEmail)}
+            aria-describedby={errors.recruiterEmail ? 'recruiter-email-error' : undefined}
+            {...register('recruiterEmail')}
+          />
+          <FieldError id="recruiter-email-error" message={errors.recruiterEmail?.message} />
         </div>
       </div>
 

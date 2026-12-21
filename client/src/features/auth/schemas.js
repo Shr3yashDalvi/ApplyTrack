@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 export const loginSchema = z.object({
   email: z.email('Enter a valid email address'),
-  password: z.string().min(1, 'Password is required'),
+  password: z.string().min(1, 'Password is required').max(72, 'Password must be at most 72 characters'),
 });
 
 export const registerSchema = z
@@ -12,6 +12,7 @@ export const registerSchema = z
     password: z
       .string()
       .min(8, 'Password must be at least 8 characters')
+      .max(72, 'Password must be at most 72 characters')
       .regex(/[A-Z]/, 'Include an uppercase letter')
       .regex(/[a-z]/, 'Include a lowercase letter')
       .regex(/[0-9]/, 'Include a number'),

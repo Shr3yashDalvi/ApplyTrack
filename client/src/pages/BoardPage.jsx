@@ -52,6 +52,7 @@ export function BoardPage() {
   if (query.isError) return <ErrorState message={getErrorMessage(query.error)} onRetry={query.refetch} />;
 
   const applications = query.data?.applications || [];
+  const hasFilters = Boolean(search || priority);
 
   return (
     <div className="space-y-5">
@@ -70,7 +71,14 @@ export function BoardPage() {
       </div>
 
       {applications.length === 0 ? (
-        <EmptyState title="No applications on the board" description="Create an application to start tracking status changes." />
+        <EmptyState
+          title={hasFilters ? 'No matching applications' : 'No applications on the board'}
+          description={
+            hasFilters
+              ? 'Try a different search or priority filter.'
+              : 'Create an application to start tracking status changes.'
+          }
+        />
       ) : (
         <div className="flex gap-4 overflow-x-auto pb-4">
           {APPLICATION_STATUSES.map((status) => (

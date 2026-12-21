@@ -47,23 +47,52 @@ export function RegisterPage() {
         <form className="mt-6 space-y-4" onSubmit={handleSubmit(onSubmit)} noValidate>
           <div>
             <Label htmlFor="name">Full name</Label>
-            <Input id="name" autoComplete="name" {...register('name')} />
-            <FieldError message={errors.name?.message} />
+            <Input
+              id="name"
+              autoComplete="name"
+              aria-invalid={Boolean(errors.name)}
+              aria-describedby={errors.name ? 'register-name-error' : undefined}
+              {...register('name')}
+            />
+            <FieldError id="register-name-error" message={errors.name?.message} />
           </div>
           <div>
             <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" autoComplete="email" {...register('email')} />
-            <FieldError message={errors.email?.message} />
+            <Input
+              id="email"
+              type="email"
+              autoComplete="email"
+              aria-invalid={Boolean(errors.email)}
+              aria-describedby={errors.email ? 'register-email-error' : undefined}
+              {...register('email')}
+            />
+            <FieldError id="register-email-error" message={errors.email?.message} />
           </div>
           <div>
             <Label htmlFor="password">Password</Label>
-            <Input id="password" type="password" autoComplete="new-password" {...register('password')} />
-            <FieldError message={errors.password?.message} />
+            <Input
+              id="password"
+              type="password"
+              autoComplete="new-password"
+              maxLength={72}
+              aria-invalid={Boolean(errors.password)}
+              aria-describedby={errors.password ? 'register-password-error' : undefined}
+              {...register('password')}
+            />
+            <FieldError id="register-password-error" message={errors.password?.message} />
           </div>
           <div>
             <Label htmlFor="confirmPassword">Confirm password</Label>
-            <Input id="confirmPassword" type="password" autoComplete="new-password" {...register('confirmPassword')} />
-            <FieldError message={errors.confirmPassword?.message} />
+            <Input
+              id="confirmPassword"
+              type="password"
+              autoComplete="new-password"
+              maxLength={72}
+              aria-invalid={Boolean(errors.confirmPassword)}
+              aria-describedby={errors.confirmPassword ? 'register-confirm-error' : undefined}
+              {...register('confirmPassword')}
+            />
+            <FieldError id="register-confirm-error" message={errors.confirmPassword?.message} />
           </div>
           <Button type="submit" className="w-full" disabled={submitting}>
             {submitting ? 'Creating account...' : 'Create account'}

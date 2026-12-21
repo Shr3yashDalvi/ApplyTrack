@@ -94,15 +94,21 @@ export function DashboardPage() {
               View all
             </Link>
           </div>
-          <ul className="space-y-3 text-sm">
-            {(interviewsQuery.data?.interviews || []).map((interview) => (
-              <li key={interview.id}>
-                <p className="font-medium">{interview.application?.company}</p>
-                <p className="text-slate-500">{formatDateTime(interview.scheduledAt)}</p>
-              </li>
-            ))}
-            {(interviewsQuery.data?.interviews || []).length === 0 ? <li className="text-slate-500">No upcoming interviews.</li> : null}
-          </ul>
+          {interviewsQuery.isError ? (
+            <ErrorState message={getErrorMessage(interviewsQuery.error)} onRetry={interviewsQuery.refetch} />
+          ) : (
+            <ul className="space-y-3 text-sm">
+              {(interviewsQuery.data?.interviews || []).map((interview) => (
+                <li key={interview.id}>
+                  <p className="font-medium">{interview.application?.company}</p>
+                  <p className="text-slate-500">{formatDateTime(interview.scheduledAt)}</p>
+                </li>
+              ))}
+              {!interviewsQuery.isLoading && (interviewsQuery.data?.interviews || []).length === 0 ? (
+                <li className="text-slate-500">No upcoming interviews.</li>
+              ) : null}
+            </ul>
+          )}
         </Card>
         <Card>
           <div className="mb-3 flex items-center justify-between">
@@ -111,15 +117,21 @@ export function DashboardPage() {
               View all
             </Link>
           </div>
-          <ul className="space-y-3 text-sm">
-            {upcomingDeadlines.map((application) => (
-              <li key={application.id}>
-                <p className="font-medium">{application.company}</p>
-                <p className="text-slate-500">{formatDate(application.deadline)}</p>
-              </li>
-            ))}
-            {upcomingDeadlines.length === 0 ? <li className="text-slate-500">No upcoming deadlines.</li> : null}
-          </ul>
+          {deadlinesQuery.isError ? (
+            <ErrorState message={getErrorMessage(deadlinesQuery.error)} onRetry={deadlinesQuery.refetch} />
+          ) : (
+            <ul className="space-y-3 text-sm">
+              {upcomingDeadlines.map((application) => (
+                <li key={application.id}>
+                  <p className="font-medium">{application.company}</p>
+                  <p className="text-slate-500">{formatDate(application.deadline)}</p>
+                </li>
+              ))}
+              {!deadlinesQuery.isLoading && upcomingDeadlines.length === 0 ? (
+                <li className="text-slate-500">No upcoming deadlines.</li>
+              ) : null}
+            </ul>
+          )}
         </Card>
         <Card>
           <div className="mb-3 flex items-center justify-between">
@@ -128,15 +140,21 @@ export function DashboardPage() {
               View all
             </Link>
           </div>
-          <ul className="space-y-3 text-sm">
-            {(remindersQuery.data?.reminders || []).map((reminder) => (
-              <li key={reminder.id}>
-                <p className="font-medium">{reminder.title}</p>
-                <p className="text-slate-500">{formatDateTime(reminder.dueAt)}</p>
-              </li>
-            ))}
-            {(remindersQuery.data?.reminders || []).length === 0 ? <li className="text-slate-500">No upcoming reminders.</li> : null}
-          </ul>
+          {remindersQuery.isError ? (
+            <ErrorState message={getErrorMessage(remindersQuery.error)} onRetry={remindersQuery.refetch} />
+          ) : (
+            <ul className="space-y-3 text-sm">
+              {(remindersQuery.data?.reminders || []).map((reminder) => (
+                <li key={reminder.id}>
+                  <p className="font-medium">{reminder.title}</p>
+                  <p className="text-slate-500">{formatDateTime(reminder.dueAt)}</p>
+                </li>
+              ))}
+              {!remindersQuery.isLoading && (remindersQuery.data?.reminders || []).length === 0 ? (
+                <li className="text-slate-500">No upcoming reminders.</li>
+              ) : null}
+            </ul>
+          )}
         </Card>
       </div>
     </div>

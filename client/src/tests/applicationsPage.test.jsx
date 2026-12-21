@@ -1,4 +1,5 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
@@ -62,5 +63,27 @@ describe('Applications page', () => {
     renderPage();
     expect(await screen.findByText('Software Developer Intern')).toBeInTheDocument();
     expect(screen.getByText('Northwind Labs')).toBeInTheDocument();
+  });
+
+  it('requests the next page when Next is clicked', async () => {
+    const user = userEvent.setup();
+    listApplications.mockResolvedValue({
+      applications: [
+        {
+          id: '507f1f77bcf86cd799439011',
+          company: 'Northwind Labs',
+          jobTitle: 'Software Developer Intern',
+          status: 'Applied',
+          priority: 'High',
+          deadline: '2026-03-20',
+        },
+      ],
+      pagination: { page: 1, totalPages: 2, hasNextPage: true, hasPreviousPage: false },
+    });
+    renderPage();
+    expect(await screen.findByText('Software Developer Intern')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(listApplications).toHaveBeenCalledWith(expect.objectContaining({ page: 2 }));
   });
 });

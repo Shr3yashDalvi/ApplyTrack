@@ -95,7 +95,10 @@ export function RemindersPage() {
 
       {remindersQuery.isLoading ? <Skeleton className="h-40" /> : null}
       {remindersQuery.isError ? <ErrorState message={getErrorMessage(remindersQuery.error)} onRetry={remindersQuery.refetch} /> : null}
-      {!remindersQuery.isLoading && reminders.length === 0 ? (
+      {applicationsQuery.isError ? (
+        <ErrorState message={getErrorMessage(applicationsQuery.error)} onRetry={applicationsQuery.refetch} />
+      ) : null}
+      {!remindersQuery.isLoading && !remindersQuery.isError && reminders.length === 0 ? (
         <EmptyState title="No reminders in this view" description="Create a reminder to keep follow-ups visible." />
       ) : null}
 

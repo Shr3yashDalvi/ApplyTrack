@@ -89,6 +89,8 @@ export function InterviewsPage() {
   }
 
   const interviews = interviewsQuery.data?.interviews || [];
+  const applications = applicationsQuery.data?.applications || [];
+  const canSchedule = !applicationsQuery.isLoading && !applicationsQuery.isError && applications.length > 0;
 
   return (
     <div className="space-y-5">
@@ -97,8 +99,17 @@ export function InterviewsPage() {
           <h1 className="text-2xl font-semibold">Interviews</h1>
           <p className="text-sm text-slate-500">Schedule rounds and keep preparation notes with each application.</p>
         </div>
-        <Button onClick={openCreate}>Schedule interview</Button>
+        <Button onClick={openCreate} disabled={!canSchedule}>
+          Schedule interview
+        </Button>
       </div>
+
+      {applicationsQuery.isError ? (
+        <ErrorState message={getErrorMessage(applicationsQuery.error)} onRetry={applicationsQuery.refetch} />
+      ) : null}
+      {!applicationsQuery.isLoading && !applicationsQuery.isError && applications.length === 0 ? (
+        <p className="text-sm text-slate-500">Add an application before scheduling an interview.</p>
+      ) : null}
 
       <div className="flex gap-2">
         {['upcoming', 'past', 'all'].map((value) => (
@@ -110,7 +121,7 @@ export function InterviewsPage() {
 
       {interviewsQuery.isLoading ? <Skeleton className="h-40" /> : null}
       {interviewsQuery.isError ? <ErrorState message={getErrorMessage(interviewsQuery.error)} onRetry={interviewsQuery.refetch} /> : null}
-      {!interviewsQuery.isLoading && interviews.length === 0 ? (
+      {!interviewsQuery.isLoading && !interviewsQuery.isError && interviews.length === 0 ? (
         <EmptyState title="No interviews in this view" description="Schedule an interview and it will appear here." />
       ) : null}
 
@@ -157,7 +168,7 @@ export function InterviewsPage() {
             <Label htmlFor="applicationId">Application</Label>
             <Select id="applicationId" value={form.applicationId} onChange={(event) => setForm({ ...form, applicationId: event.target.value })} required>
               <option value="">Select an application</option>
-              {(applicationsQuery.data?.applications || []).map((application) => (
+              {applications.map((application) => (
                 <option key={application.id} value={application.id}>
                   {application.company} — {application.jobTitle}
                 </option>

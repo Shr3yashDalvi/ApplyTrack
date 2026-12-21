@@ -42,7 +42,11 @@ export function Label({ className, ...props }) {
   return <label className={cn('mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-200', className)} {...props} />;
 }
 
-export function FieldError({ message }) {
+export function FieldError({ id, message }) {
   if (!message) return null;
-  return <p className="mt-1 text-sm text-rose-600">{message}</p>;
+  return (
+    <p id={id} role="alert" className="mt-1 text-sm text-rose-600">
+      {message}
+    </p>
+  );
 }
