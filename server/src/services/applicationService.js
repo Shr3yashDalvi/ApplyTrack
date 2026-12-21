@@ -227,11 +227,12 @@ export async function updateApplicationStatus(userId, applicationId, status) {
 export async function deleteApplication(userId, applicationId) {
   const application = await findOwnedApplication(userId, applicationId);
 
-  await Promise.all([
-    Interview.deleteMany({ userId, applicationId: application._id }),
-    Reminder.deleteMany({ userId, applicationId: application._id }),
-    application.deleteOne(),
-  ]);
+  // Delete children first so a failed child deletion cannot remove the parent
+  // while leaving interviews or reminders behind. This is sequential, not a
+  // MongoDB transaction, so it is not fully atomic under concurrent writes.
+  await Interview.deleteMany({ userId, applicationId: application._id });
+  await Reminder.deleteMany({ userId, applicationId: application._id });
+  await application.deleteOne();
 }
 
 export async function exportApplicationsCsv(userId) {

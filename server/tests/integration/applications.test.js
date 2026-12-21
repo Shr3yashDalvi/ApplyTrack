@@ -1,5 +1,8 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import request from 'supertest';
+import { Application } from '../../src/models/Application.js';
+import { Interview } from '../../src/models/Interview.js';
+import { Reminder } from '../../src/models/Reminder.js';
 import {
   clearDatabase,
   createApplication,
@@ -24,6 +27,10 @@ describe('Applications API', () => {
 
   beforeEach(async () => {
     await clearDatabase();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   async function authenticatedAgent(email = 'alex@example.com') {
@@ -231,6 +238,47 @@ describe('Applications API', () => {
     const response = await agent.get('/api/v1/applications').query({ search: 'Acme (' });
     expect(response.status).toBe(200);
     expect(response.body.data.applications).toHaveLength(1);
+  });
+
+  it('keeps the parent application when interview deletion fails', async () => {
+    const { agent, csrfToken } = await authenticatedAgent();
+    const created = await createApplication(agent, csrfToken);
+    const applicationId = created.body.data.application.id;
+
+    await agent.post('/api/v1/interviews').set('x-csrf-token', csrfToken).send({
+      applicationId,
+      scheduledAt: '2026-04-10T10:00:00.000Z',
+      round: 'Round 1',
+      type: 'Technical',
+    });
+
+    vi.spyOn(Interview, 'deleteMany').mockRejectedValueOnce(new Error('interview delete failed'));
+    const deleted = await agent.delete(`/api/v1/applications/${applicationId}`).set('x-csrf-token', csrfToken);
+    expect(deleted.status).toBe(500);
+
+    const remaining = await Application.findById(applicationId);
+    expect(remaining).toBeTruthy();
+    const interviews = await agent.get('/api/v1/interviews');
+    expect(interviews.body.data.interviews).toHaveLength(1);
+  });
+
+  it('keeps the parent application when reminder deletion fails', async () => {
+    const { agent, csrfToken } = await authenticatedAgent();
+    const created = await createApplication(agent, csrfToken);
+    const applicationId = created.body.data.application.id;
+
+    await agent.post('/api/v1/reminders').set('x-csrf-token', csrfToken).send({
+      applicationId,
+      title: 'Follow up',
+      dueAt: '2026-04-11T10:00:00.000Z',
+    });
+
+    vi.spyOn(Reminder, 'deleteMany').mockRejectedValueOnce(new Error('reminder delete failed'));
+    const deleted = await agent.delete(`/api/v1/applications/${applicationId}`).set('x-csrf-token', csrfToken);
+    expect(deleted.status).toBe(500);
+
+    const remaining = await Application.findById(applicationId);
+    expect(remaining).toBeTruthy();
   });
 
   it('deletes linked interviews and reminders with the application', async () => {

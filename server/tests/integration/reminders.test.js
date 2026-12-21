@@ -118,4 +118,37 @@ describe('Reminders API', () => {
     expect(update.status).toBe(404);
     expect(remove.status).toBe(404);
   });
+
+  it('prevents creating a reminder with another user\'s application ID', async () => {
+    const owner = await authenticatedAgent('owner@example.com');
+    const other = await authenticatedAgent('other@example.com');
+
+    const response = await other.agent.post('/api/v1/reminders').set('x-csrf-token', other.csrfToken).send({
+      applicationId: owner.applicationId,
+      title: 'Hijack reminder',
+      dueAt: '2026-12-22T09:00:00.000Z',
+    });
+
+    expect(response.status).toBe(404);
+    const ownerReminders = await owner.agent.get('/api/v1/reminders');
+    expect(ownerReminders.body.data.reminders).toHaveLength(0);
+  });
+
+  it('prevents updating a reminder with another user\'s application ID', async () => {
+    const owner = await authenticatedAgent('owner@example.com');
+    const other = await authenticatedAgent('other@example.com');
+    const created = await other.agent.post('/api/v1/reminders').set('x-csrf-token', other.csrfToken).send({
+      title: 'Other reminder',
+      dueAt: '2026-12-22T09:00:00.000Z',
+    });
+
+    const response = await other.agent
+      .patch(`/api/v1/reminders/${created.body.data.reminder.id}`)
+      .set('x-csrf-token', other.csrfToken)
+      .send({ applicationId: owner.applicationId });
+
+    expect(response.status).toBe(404);
+    const reminders = await other.agent.get('/api/v1/reminders');
+    expect(reminders.body.data.reminders[0].applicationId).toBeNull();
+  });
 });
