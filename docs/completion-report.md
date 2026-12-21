@@ -64,11 +64,18 @@ The README includes the project description, features, technologies, architectur
 
 ## 11. Latest GitHub commit
 
-This report is updated before the Activity 4, Activity 5 and documentation commits. See `git log` after push for the final hash.
+Activity and documentation commits already on `origin/main`:
+
+- `726d273` — Activity 4 error-handling improvements
+- `661cc2c` — Activity 5 regression tests
+- `b296a2d` — `docs: record Activities 3 to 5, verification results, and submission notes`
+
+A later report-only commit records the confirmed `b296a2d` CI result. Confirm the current HEAD with `git rev-parse HEAD`.
 
 ## 12. GitHub Actions result
 
-The previous `e22f157` CI run succeeded. The result for the new commits is recorded after push.
+CI run for `b296a2d`: completed / success  
+https://github.com/Shr3yashDalvi/ApplyTrack/actions/runs/50735614678
 
 ## 13. Remaining limitations
 
