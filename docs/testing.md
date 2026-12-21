@@ -24,10 +24,18 @@ Backend authentication:
 - successful login
 - incorrect password
 - password change and rejection of the previous password
+- password change keeps the current session and revokes other sessions
+- logout revokes every session for the user
 - unauthenticated protected route
 - invalid and expired tokens
+- tokens signed with an algorithm other than HS256
+- login password length limited to the bcrypt-compatible maximum
+- unknown-email login returns the same invalid-credentials response
+- database failures during authentication return 500 rather than 401
 - password hash not exposed
 - CSRF rejection when a cookie session also sends a dummy Bearer header
+- production placeholder JWT secrets and insecure production cookies rejected
+- 5xx responses hide internal error details
 
 Applications:
 
@@ -40,22 +48,25 @@ Applications:
 - missing deadlines sorted after dated deadlines
 - cross-user read, update and delete prevention
 - cascade deletion of linked interviews and reminders
+- parent application remains when interview or reminder deletion fails
+- reminder create and update reject another user's application ID
 - CSV export and spreadsheet formula neutralization
 
 Interviews, reminders and analytics include ownership checks, pagination, empty-state handling, upcoming deadline counts and conversion-rate calculations.
 
-Frontend tests cover login, registration and application form validation, list rendering, loading, empty and error states, status updates, protected-route redirects, blank salary payload mapping and UTC date-only formatting.
+Frontend tests cover login, registration and application form validation, list rendering, loading, empty and error states, pagination, status updates, board filtered empty state, interview application-option load failure, protected-route redirects, blank salary payload mapping and UTC date-only formatting.
 
 ## Actual results
 
-Run on 20 December 2026:
+Run on 21 December 2026 after the database, security and frontend changes:
 
 ```text
-Backend:  Test Files  6 passed (6)   Tests  46 passed (46)
-Frontend: Test Files  7 passed (7)   Tests  11 passed (11)
+Backend:  Test Files  9 passed (9)   Tests  65 passed (65)
+Frontend: Test Files  9 passed (9)   Tests  14 passed (14)
 Lint:     0 errors, 0 warnings
 Build:    client production build succeeded
 Audit:    0 vulnerabilities
+Audit omit=dev: 0 vulnerabilities
 ```
 
 ## Browser and API verification
@@ -79,5 +90,8 @@ The following workflow was executed against the local app:
 ## Manual checks still useful before submission
 
 - Confirm production deployment after Vercel, Render and Atlas are configured
-- Complete the five Code0 review activities in VS Code
+- Independently verify the Activity 1 and Activity 2 implementations
+- Provide or recover the complete Activity 3 Code0 report if the employer still requires it
+- Complete Activities 4 and 5 if they remain mandatory
+- Confirm local `mongod` is running if persistent development data must be rechecked
 - Have the candidate independently review the implementation

@@ -36,11 +36,11 @@ CSRF is still required. Bearer-only API clients can skip CSRF only when no sessi
 
 ## 9. How does logout work?
 
-Logout clears the auth and CSRF cookies. A later `/auth/me` request returns 401.
+Logout increments the user's `tokenVersion` and clears the auth and CSRF cookies. Because every JWT carries that version, logout revokes **all** sessions for the account, including other devices. A later `/auth/me` request with an old token returns 401.
 
 ## 10. How is password change verified?
 
-The API compares the current password with the stored bcrypt hash, then stores a new hash. The previous password can no longer sign in.
+The API compares the current password with the stored bcrypt hash, stores a new hash, increments `tokenVersion`, and issues a new session cookie for the current browser. Other devices keep their old tokens and are signed out. The previous password can no longer sign in.
 
 ## 11. How is user isolation enforced?
 
@@ -68,7 +68,7 @@ A card can be dragged onto a status column, or the status menu on the card can b
 
 ## 17. What happens when an application is deleted?
 
-The service confirms ownership, deletes linked interviews and reminders for that user and application, then deletes the application.
+The service confirms ownership, deletes linked interviews, then linked reminders, then the application. Children are deleted before the parent so a failed child deletion does not remove the application. This is sequential, not a MongoDB transaction, so it is not fully atomic.
 
 ## 18. How are blank salaries handled?
 
@@ -100,4 +100,28 @@ Backend tests start MongoDB Memory Server. They do not use the local persistent 
 
 ## 25. What is still incomplete for the assessment?
 
-The five mandatory Code0 activities are not completed. A Code0 session was attempted, but Copilot CLI was missing, so no Code0 review was returned. Live deployment is optional and is not available.
+Activities 1 and 2 were implemented from genuine Code0 findings, but the candidate has not independently verified them. Activity 3 is partial because the complete genuine report is unavailable. Activities 4 and 5 are not completed. Live deployment is optional and is not available.
+
+## 26. How does CSRF comparison work?
+
+The API requires the CSRF cookie and `X-CSRF-Token` header to match. Equal-length tokens are compared with `crypto.timingSafeEqual`.
+
+## 27. Why is `trust proxy` not always enabled?
+
+Local development does not sit behind a reverse proxy, so trusting `X-Forwarded-For` would let a client spoof its address. Production hosting such as Render does sit behind a proxy, so trust proxy defaults on there and can be overridden with `TRUST_PROXY`.
+
+## Candidate verification checklist
+
+Complete these yourself before submission. Do not treat this list as already verified.
+
+1. Read `deleteApplication` and explain why children are deleted before the parent.
+2. Explain why sequential deletion is not a transaction.
+3. Change a password in one browser and confirm another session is signed out.
+4. Log out and confirm the previous cookie can no longer call `/auth/me`.
+5. Explain that logout revokes every session, not only the current browser.
+6. Confirm CSRF still blocks a mutating request without `X-CSRF-Token`.
+7. Confirm another user still receives 404 for your application, interview or reminder.
+8. Run `npm run test:server`, `npm run test:client`, `npm run lint` and `npm run build`.
+9. Review the Code0 log and distinguish Code0 findings from Cursor implementation.
+10. Recheck persistent MongoDB only after local `mongod` is running.
+

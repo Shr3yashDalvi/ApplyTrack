@@ -35,7 +35,7 @@ Authentication uses an HTTP-only cookie named `applytrack_token`. Mutating reque
 | GET | `/auth/csrf` | No | Issue a CSRF token |
 | POST | `/auth/register` | No | Create an account |
 | POST | `/auth/login` | No | Sign in |
-| POST | `/auth/logout` | Yes | Clear session cookies |
+| POST | `/auth/logout` | Yes | Revoke all sessions for the user and clear cookies |
 | GET | `/auth/me` | Yes | Current user |
 
 Register body: `name`, `email`, `password`  
@@ -46,7 +46,7 @@ Login body: `email`, `password`
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |
 | PATCH | `/users/me` | Yes | Update name and theme |
-| PATCH | `/users/me/password` | Yes | Change password |
+| PATCH | `/users/me/password` | Yes | Change password, revoke other sessions, and reissue the current session |
 
 ## Applications
 

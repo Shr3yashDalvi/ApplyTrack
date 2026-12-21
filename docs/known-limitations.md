@@ -5,7 +5,11 @@
 - Persistent local MongoDB requires a running `mongod` on the configured URI. MongoDB Atlas is not configured in this repository.
 - Reminders are in-app only. Email and push notifications are not implemented.
 - CSV export is implemented; other import formats are not.
-- Code0 activities required by the assessment remain pending. A Code0 session was opened, but the configured Copilot provider failed because Copilot CLI is not installed.
+- Sequential application deletion reduces orphan risk but is not fully atomic and does not eliminate concurrent-write risk. MongoDB transactions that require a replica set are not used.
+- Logout revokes every session for the account, including other devices.
+- Registration still returns `EMAIL_IN_USE`, so account existence can be inferred from the registration form.
+- Dummy bcrypt comparison reduces one unknown-email login timing difference. It does not make every authentication path constant time.
+- Code0 Activities 1 and 2 were implemented from genuine review findings. Activity 3 remains partial because the complete genuine report is unavailable. Activities 4 and 5 are not completed. Candidate independent verification of the latest changes is pending.
 - Route-level lazy loading reduced the main bundle. The analytics page still loads a chart chunk of about 465 kB.
 - Kanban drag-and-drop uses the browser HTML5 API. The status menu remains the accessible alternative.
 - Local MongoDB used during verification listens on `127.0.0.1` without authentication. That is acceptable only for local development.

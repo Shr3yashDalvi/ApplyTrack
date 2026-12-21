@@ -87,6 +87,7 @@ JWT_EXPIRES_IN=7d
 CLIENT_URL=http://localhost:5173
 COOKIE_SECURE=false
 COOKIE_SAME_SITE=lax
+TRUST_PROXY=false
 ```
 
 Use a local MongoDB server or MongoDB Atlas when records must survive API restarts. For local development without MongoDB installed, `MONGODB_URI=memory` starts an in-memory database. Data is not persisted in that mode. Automated tests always use MongoDB Memory Server.
@@ -150,10 +151,10 @@ npm run test:client
 
 ## Actual test results
 
-Executed locally on 20 December 2026 after the latest review fixes:
+Executed locally on 21 December 2026 after the database, security and frontend changes:
 
-- Backend: 6 test files, 46 tests passed
-- Frontend: 7 test files, 11 tests passed
+- Backend: 9 test files, 65 tests passed
+- Frontend: 9 test files, 14 tests passed
 - Lint: passed with 0 errors and 0 warnings
 - Production frontend build: succeeded
 - `npm audit` and `npm audit --omit=dev`: 0 vulnerabilities
@@ -210,14 +211,18 @@ erDiagram
 
 ## Security considerations
 
-- Passwords are hashed with bcrypt
-- JWTs are stored in HTTP-only cookies and expire
-- Mutating cookie-authenticated requests require a CSRF token
+- Passwords are hashed with bcrypt and limited to 72 bytes
+- JWTs are stored in HTTP-only cookies, signed with HS256, and expire
+- Password change and logout increment `tokenVersion`. Logout revokes every session for that user
+- Production rejects documented placeholder JWT secrets and insecure cookie settings
+- `trust proxy` is enabled by default only in production, or when `TRUST_PROXY=true`
+- Mutating cookie-authenticated requests require a CSRF token compared in constant time for equal-length values
 - A dummy Bearer header cannot skip CSRF while a session cookie is present
 - CORS is restricted to `CLIENT_URL`
-- Helmet, rate limiting, body size limits and Zod validation are enabled
+- Helmet, rate limiting, a dedicated password-change limiter, body size limits and Zod validation are enabled
 - Writable fields are allowlisted
 - Cross-user access returns 404 rather than another user's data
+- Client 5xx responses hide internal error details
 - CSV export prefixes spreadsheet formula characters
 - `.env` files are gitignored
 
@@ -226,7 +231,9 @@ erDiagram
 - Live Vercel/Render deployment is pending until hosting credentials are provided
 - `MONGODB_URI=memory` does not persist data across restarts
 - Reminders are in-app only; email and push notifications are not implemented
-- Code0 review activities remain pending because no Code0 provider returned a completed review
+- Sequential application deletion is not a full transaction
+- Logout revokes every session for the account
+- Code0 Activity 3 remains partial, and Activities 4 and 5 are not completed
 - The analytics route still loads a chart chunk of about 465 kB
 
 See [docs/known-limitations.md](docs/known-limitations.md).
@@ -251,7 +258,7 @@ See [docs/known-limitations.md](docs/known-limitations.md).
 2. Root directory: `server`
 3. Build command: `npm install`
 4. Start command: `npm start`
-5. Set `NODE_ENV=production`, `PORT`, `MONGODB_URI`, `JWT_SECRET`, `CLIENT_URL`, `COOKIE_SECURE=true`, `COOKIE_SAME_SITE=none`
+5. Set `NODE_ENV=production`, `PORT`, `MONGODB_URI`, a unique `JWT_SECRET` of at least 32 characters, `CLIENT_URL`, `COOKIE_SECURE=true`, `COOKIE_SAME_SITE=none`, and `TRUST_PROXY=true`
 
 ### Frontend: Vercel
 
@@ -266,22 +273,20 @@ Live deployment URLs are not available yet.
 
 ## Actual AI development experience using Code0
 
-Code0 (`frigga.code0` 2.3.5) is installed in VS Code. A Code0 session titled as an Activity 1 database review was opened for this repository. The only recorded result from that session is an error that GitHub Copilot CLI is not installed. No Code0 review findings, accepted changes or candidate verification are claimed.
+Genuine Code0 reviews identified the concurrent application-deletion risk and the API security findings listed in [docs/code0-development-log.md](docs/code0-development-log.md). Code0 did not edit files or run the test suite. Cursor then implemented the accepted recommendations and added regression tests.
 
-Cursor Agent CLI `2026.12.15-99da7c2` is installed and still reports `Not logged in`. The five mandatory Code0 review activities have **not** been completed.
+Activity 3 remains partial because the complete genuine frontend report is not stored in this repository. Activities 4 and 5 are not completed. Candidate independent verification of the latest changes is still pending.
 
-This section will be updated only after those activities are actually completed in Code0 and independently verified. See [docs/code0-development-log.md](docs/code0-development-log.md).
+This implementation pass did not invoke CodeZero or consume additional Code0 credits.
 
-## Code0 development tasks prepared for verification
+## Code0 development tasks
 
-These tasks are prepared for later execution. They are not claimed as completed:
-
-1. Database schema and index review
-2. API validation and authorization review
-3. React component development or refactoring
-4. Debugging or error-handling improvement
-5. Automated test development and edge-case review
+1. Database architecture and data integrity — implemented from genuine Code0 findings; candidate verification pending
+2. API security and authentication — implemented from genuine Code0 findings; candidate verification pending
+3. Frontend quality and testing — partial; complete genuine report unavailable
+4. Debugging or error-handling improvement — not completed
+5. Automated test development and edge-case review — not completed
 
 ## Assessment status
 
-The application, tests, documentation and repository configuration are implemented. The assessment is **not fully submission-ready** until the developer completes and verifies the mandatory Code0 activities.
+The application, tests, documentation and repository configuration are implemented. The assessment is **not fully submission-ready** until the remaining Code0 requirements and candidate independent verification are satisfied.

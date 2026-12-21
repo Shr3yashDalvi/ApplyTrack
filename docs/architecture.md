@@ -42,8 +42,10 @@ flowchart TB
 
 1. The client requests `GET /api/v1/auth/csrf`.
 2. Login or registration returns the user and sets an HTTP-only JWT cookie plus a readable CSRF cookie.
-3. Mutating requests send `X-CSRF-Token`.
-4. Protected routes load the user from the verified token. Client-supplied user IDs are ignored.
+3. Mutating requests send `X-CSRF-Token`. CSRF tokens are compared with a length check and `timingSafeEqual`.
+4. Protected routes verify an HS256 JWT, load the user, and reject tokens whose `tokenVersion` no longer matches the user record.
+5. Password change increments `tokenVersion`, which revokes other sessions, then issues a new cookie for the current browser.
+6. Logout increments `tokenVersion` and clears cookies. That revokes every outstanding session for the user, including other devices.
 
 ## Data isolation
 
@@ -58,7 +60,7 @@ Deleting an application:
 3. Deletes reminders with the same `userId` and `applicationId`
 4. Deletes the application
 
-This avoids orphaned interview and reminder records.
+This avoids orphaned interview and reminder records. The deletes run sequentially rather than in `Promise.all`. Sequential deletion reduces orphan risk if a child delete fails, but it is not a MongoDB transaction. It is not fully atomic and does not eliminate concurrent-write risk. Replica-set transactions are not required by this project.
 
 ## Date handling
 
