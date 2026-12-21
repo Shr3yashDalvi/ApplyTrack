@@ -100,7 +100,7 @@ Backend tests start MongoDB Memory Server. They do not use the local persistent 
 
 ## 25. What is still incomplete for the assessment?
 
-Activities 1 and 2 were implemented from genuine Code0 findings, but the candidate has not independently verified them. Activity 3 is partial because the complete genuine report is unavailable. Activities 4 and 5 are not completed. Live deployment is optional and is not available.
+Activities 1, 2, 4 and 5 were implemented from genuine Code0 findings, but the candidate has not independently verified them. Activity 3 is a partially preserved review because the complete original transcript is unavailable. Live deployment is optional and is not available.
 
 ## 26. How does CSRF comparison work?
 
@@ -110,18 +110,31 @@ The API requires the CSRF cookie and `X-CSRF-Token` header to match. Equal-lengt
 
 Local development does not sit behind a reverse proxy, so trusting `X-Forwarded-For` would let a client spoof its address. Production hosting such as Render does sit behind a proxy, so trust proxy defaults on there and can be overridden with `TRUST_PROXY`.
 
+## 28. Why do 5xx responses always use INTERNAL_SERVER_ERROR?
+
+Internal Node.js or MongoDB codes can reveal infrastructure details. The API logs the real error on the server and returns a generic 500 payload to the client.
+
+## 29. What happens if a session expires while the app is open?
+
+A protected API 401 clears the React user, CSRF token and query cache. The protected route then sends the user to login. Login and register 401 responses stay on the form.
+
+## 30. Why did CSV export errors lose the API message?
+
+Export requests ask for a Blob. Failed responses can still contain JSON inside that Blob, so the client now reads the Blob text before showing the error.
+
 ## Candidate verification checklist
 
-Complete these yourself before submission. Do not treat this list as already verified.
+Complete these yourself in about 10 to 15 minutes. Do not treat this list as already verified.
 
-1. Read `deleteApplication` and explain why children are deleted before the parent.
-2. Explain why sequential deletion is not a transaction.
-3. Change a password in one browser and confirm another session is signed out.
-4. Log out and confirm the previous cookie can no longer call `/auth/me`.
-5. Explain that logout revokes every session, not only the current browser.
-6. Confirm CSRF still blocks a mutating request without `X-CSRF-Token`.
-7. Confirm another user still receives 404 for your application, interview or reminder.
-8. Run `npm run test:server`, `npm run test:client`, `npm run lint` and `npm run build`.
-9. Review the Code0 log and distinguish Code0 findings from Cursor implementation.
-10. Recheck persistent MongoDB only after local `mongod` is running.
+1. Start the app with `npm run dev` and open http://localhost:5173.
+2. Register or sign in, then create an application and change its status.
+3. Delete an application and confirm linked interviews and reminders disappear.
+4. Change a password in one browser and confirm another session is signed out.
+5. Log out and confirm a protected page returns to login.
+6. Confirm another user cannot see your applications or CSV rows.
+7. Export CSV and confirm the download works.
+8. Open analytics and confirm the counts match your fictional records.
+9. Read `deleteApplication`, `errorHandler.js` and the session-expiry client code.
+10. Review `docs/code0-development-log.md` and distinguish Code0 findings from Cursor implementation.
+11. Run `npm run test:server`, `npm run test:client`, `npm run lint` and `npm run build`.
 

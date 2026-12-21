@@ -151,21 +151,21 @@ npm run test:client
 
 ## Actual test results
 
-Executed locally on 21 December 2026 after the database, security and frontend changes:
+Executed locally on 21 December 2026 after the Activity 4 and Activity 5 changes:
 
-- Backend: 9 test files, 65 tests passed
-- Frontend: 9 test files, 14 tests passed
+- Backend: 9 test files, 72 tests passed
+- Frontend: 11 test files, 23 tests passed
 - Lint: passed with 0 errors and 0 warnings
 - Production frontend build: succeeded
 - `npm audit` and `npm audit --omit=dev`: 0 vulnerabilities
 
-The production build split route pages into separate chunks. The main JavaScript chunk was 426.45 kB and the analytics chunk was 464.51 kB.
+The production build split route pages into separate chunks. The main JavaScript chunk was 427.14 kB and the analytics chunk was 464.51 kB.
 
 Browser and API workflow verified against the local app:
 
 register → password change → create application → update status → schedule interview → create reminder → view analytics → CSV export → delete application → logout → login
 
-A fictional record also remained available after the API process was restarted against local persistent MongoDB.
+A fictional record also remained available after the API process was restarted against local persistent MongoDB. On 21 December 2026 the same persistent database was started again and still contained the previously stored fictional users, applications, interviews and reminders.
 
 ## Screenshots
 
@@ -222,7 +222,9 @@ erDiagram
 - Helmet, rate limiting, a dedicated password-change limiter, body size limits and Zod validation are enabled
 - Writable fields are allowlisted
 - Cross-user access returns 404 rather than another user's data
-- Client 5xx responses hide internal error details
+- Client 5xx responses hide internal error details and always return `INTERNAL_SERVER_ERROR`
+- Mid-session 401 responses clear the React session, CSRF cache and query cache
+- CSV export errors parse JSON messages even when the failed response is a Blob
 - CSV export prefixes spreadsheet formula characters
 - `.env` files are gitignored
 
@@ -233,7 +235,7 @@ erDiagram
 - Reminders are in-app only; email and push notifications are not implemented
 - Sequential application deletion is not a full transaction
 - Logout revokes every session for the account
-- Code0 Activity 3 remains partial, and Activities 4 and 5 are not completed
+- Code0 Activity 3 remains a partially preserved review
 - The analytics route still loads a chart chunk of about 465 kB
 
 See [docs/known-limitations.md](docs/known-limitations.md).
@@ -273,9 +275,9 @@ Live deployment URLs are not available yet.
 
 ## Actual AI development experience using Code0
 
-Genuine Code0 reviews identified the concurrent application-deletion risk and the API security findings listed in [docs/code0-development-log.md](docs/code0-development-log.md). Code0 did not edit files or run the test suite. Cursor then implemented the accepted recommendations and added regression tests.
+Genuine Code0 reviews identified the database, security, error-handling and test-coverage findings listed in [docs/code0-development-log.md](docs/code0-development-log.md). Code0 inspected source and did not edit files or run the test suite. Cursor then implemented the accepted recommendations and added regression tests.
 
-Activity 3 remains partial because the complete genuine frontend report is not stored in this repository. Activities 4 and 5 are not completed. Candidate independent verification of the latest changes is still pending.
+Activity 3 remains a partially preserved review because the complete original transcript is unavailable. The surviving Activity 3 findings are documented without reconstructing missing items. Candidate independent verification of the latest changes is still pending.
 
 This implementation pass did not invoke CodeZero or consume additional Code0 credits.
 
@@ -283,10 +285,10 @@ This implementation pass did not invoke CodeZero or consume additional Code0 cre
 
 1. Database architecture and data integrity — implemented from genuine Code0 findings; candidate verification pending
 2. API security and authentication — implemented from genuine Code0 findings; candidate verification pending
-3. Frontend quality and testing — partial; complete genuine report unavailable
-4. Debugging or error-handling improvement — not completed
-5. Automated test development and edge-case review — not completed
+3. Frontend quality and testing — partial; surviving findings documented and implemented or rejected with evidence
+4. Debugging or error-handling improvement — implemented from genuine Code0 findings; candidate verification pending
+5. Automated test development and edge-case review — implemented from genuine Code0 findings; candidate verification pending
 
 ## Assessment status
 
-The application, tests, documentation and repository configuration are implemented. The assessment is **not fully submission-ready** until the remaining Code0 requirements and candidate independent verification are satisfied.
+The application, tests, documentation and repository configuration are implemented. The assessment is **not fully submission-ready** until the candidate independently verifies the implementation and Code0 changes.

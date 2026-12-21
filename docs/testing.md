@@ -50,19 +50,21 @@ Applications:
 - cascade deletion of linked interviews and reminders
 - parent application remains when interview or reminder deletion fails
 - reminder create and update reject another user's application ID
+- collection-level list and CSV isolation between users
+- dedicated status endpoint persistence, history and cross-user 404
 - CSV export and spreadsheet formula neutralization
 
-Interviews, reminders and analytics include ownership checks, pagination, empty-state handling, upcoming deadline counts and conversion-rate calculations.
+Interviews, reminders and analytics include ownership checks, pagination, empty-state handling, upcoming deadline counts, upcoming interview counts and conversion-rate calculations, including Assessment and Withdrawn fixtures.
 
-Frontend tests cover login, registration and application form validation, list rendering, loading, empty and error states, pagination, status updates, board filtered empty state, interview application-option load failure, protected-route redirects, blank salary payload mapping and UTC date-only formatting.
+Frontend tests cover login, registration and application form validation, invalid login remaining a form error, list rendering, loading, empty and error states, pagination, CSV export success and error messages, session-expiry redirects, status updates, board filtered empty state, interview application-option load failure, protected-route redirects, blank salary payload mapping and UTC date-only formatting.
 
 ## Actual results
 
-Run on 21 December 2026 after the database, security and frontend changes:
+Run on 21 December 2026 after the Activity 4 and Activity 5 changes:
 
 ```text
-Backend:  Test Files  9 passed (9)   Tests  65 passed (65)
-Frontend: Test Files  9 passed (9)   Tests  14 passed (14)
+Backend:  Test Files  9 passed (9)   Tests  72 passed (72)
+Frontend: Test Files  11 passed (11) Tests  23 passed (23)
 Lint:     0 errors, 0 warnings
 Build:    client production build succeeded
 Audit:    0 vulnerabilities
@@ -90,8 +92,6 @@ The following workflow was executed against the local app:
 ## Manual checks still useful before submission
 
 - Confirm production deployment after Vercel, Render and Atlas are configured
-- Independently verify the Activity 1 and Activity 2 implementations
-- Provide or recover the complete Activity 3 Code0 report if the employer still requires it
-- Complete Activities 4 and 5 if they remain mandatory
-- Confirm local `mongod` is running if persistent development data must be rechecked
+- Independently verify the Activity 1, 2, 4 and 5 implementations
+- Review the surviving Activity 3 findings and their documented limitations
 - Have the candidate independently review the implementation

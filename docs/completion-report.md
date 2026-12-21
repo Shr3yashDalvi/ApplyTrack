@@ -1,122 +1,117 @@
 # ApplyTrack completion report
 
-## 1. Project completion status
+## 1. Activity 4 implementation outcome
 
-Core application development, the Activity 1 and Activity 2 implementations, focused frontend fixes, automated tests and documentation updates are complete.
+Genuine Code0 Activity 4 findings were validated against commit `e22f157` and implemented by Cursor.
 
-The assessment is **not fully submission-ready** because:
+- 5xx responses always return `INTERNAL_SERVER_ERROR`. Operational 4xx codes and validation errors are preserved. Internal details stay in server logs.
+- Mid-session 401 responses on protected requests clear the React user, CSRF token and query cache, then the protected route sends the user to login. Login and register 401 responses remain form errors. Repeated 401 responses do not retrigger session expiry until the next successful login or register.
+- CSV export still downloads on success. Failed Blob responses are parsed so the API message and code can be shown. Malformed Blob bodies fall back safely. Export 401 responses use the same session-expiry path.
 
-- Activity 3 remains partial
-- Activities 4 and 5 are not completed
-- Candidate independent review of the latest changes is not documented
-- Live deployment is optional and is not available
+Successful password changes still reissue the current session.
 
-## 2. Implemented features
+## 2. Activity 5 testing outcome
 
-Authentication, password change, profile settings, application CRUD, status history, duplicate warnings, board, interviews, reminders, analytics, search/filter/sort/pagination, CSV export, light/dark themes and responsive layout.
+The four Code0 coverage recommendations were validated against source and documented analytics rules, then added as regression tests. No business-logic bug was found, so analytics and ownership code were left unchanged.
 
-This pass also added sequential cascade deletion, JWT session revocation, production secret and cookie checks, environment-specific trust proxy, password-change rate limiting, hidden 5xx details, and focused frontend empty/error/accessibility fixes.
+- User B cannot see user A's applications in the list or CSV export.
+- `PATCH /applications/:id/status` persists Interview, records Applied → Interview history, and returns 404 for another user without changing the owner's record.
+- Upcoming interviews equal 2 for the fixture owner. Completed, past and other-user interviews are excluded. An empty account reports 0.
+- Assessment and Withdrawn fixtures matched the documented rules: total 5, submitted 4, active 3, interview conversion 50%, offer conversion 25%, denominator 4.
 
-## 3. Architecture summary
+## 3. Final Code0 activity documentation status
 
-React/Vite client, Express API, MongoDB/Mongoose, JWT cookies, CSRF protection, service layer and centralized validation. Route pages are lazy loaded.
+- Activity 1: genuine review documented; implementation complete; candidate verification pending
+- Activity 2: genuine review documented; implementation complete; candidate verification pending
+- Activity 3: partial; surviving findings documented; missing findings 1 and 2 were not invented
+- Activity 4: genuine review documented; implementation complete; candidate verification pending
+- Activity 5: genuine review documented; tests added; candidate verification pending
 
-## 4. Database models
+Activities 1, 2, 4 and 5 provide four complete review records. Activity 3 is included as an additional partially preserved review.
 
-User, Application, Interview, Reminder. Users now store `tokenVersion` for session revocation.
+## 4. Backend test results
 
-Local configuration still uses persistent MongoDB on `127.0.0.1:27017` with data under gitignored `.data/mongodb`. During this verification pass, `mongod` was not listening on port 27017, so persistence after an API restart was not rechecked. Automated tests continue to use MongoDB Memory Server. `MONGODB_URI=memory` remains available for temporary local development.
+`npm run test:server`: 9 files, 72 tests passed. 0 failed. 0 skipped.
 
-## 5. API endpoint summary
+## 5. Frontend test results
 
-See `docs/api-reference.md`.
+`npm run test:client`: 11 files, 23 tests passed. 0 failed. 0 skipped.
 
-## 6. Backend test results
+## 6. Lint and build results
 
-9 files, 65 tests passed. 0 failed. 0 skipped.
+- `npm run lint`: 0 errors, 0 warnings
+- `npm run build`: succeeded. Main chunk 427.14 kB. Analytics chunk 464.51 kB.
 
-## 7. Frontend test results
+## 7. Dependency audit results
 
-9 files, 14 tests passed. 0 failed. 0 skipped.
+- `npm audit`: 0 vulnerabilities
+- `npm audit --omit=dev`: 0 vulnerabilities
 
-## 8. Lint results
+## 8. Local application URL
 
-0 errors. 0 warnings.
+Frontend: http://localhost:5173  
+API health: http://localhost:5000/health
 
-## 9. Production build results
+A focused smoke check confirmed the login page loads, an unauthenticated `/applications` visit redirects to login, and an invalid login stays on the form.
 
-Client production build succeeded. Main JavaScript chunk: 426.45 kB. Analytics chunk: 464.51 kB.
+## 9. Persistent MongoDB verification status
 
-## 10. Security checks performed
+Persistent storage was reverified. The cached MongoDB 7.0.14 binary started against the existing `.data/mongodb` directory on `127.0.0.1:27017`. The API connected to `applytrack`, and the previously stored fictional records were still present: 3 users, 6 applications, 1 interview and 12 reminders. Persistent data was not deleted or overwritten.
 
-- bcrypt hashing and 72-byte password limits
-- HTTP-only JWT cookies, HS256 signing and verification, CSRF with timing-safe comparison
-- CSRF bypass blocked when a dummy Bearer header is sent with a session cookie
-- Production placeholder JWT secrets rejected
-- Production Secure cookies required
-- Environment-specific trust proxy
-- Password-change rate limiter
-- JWT revocation after password change and logout
-- Logout documented as revoking all sessions
-- Helmet, CORS, rate limiting, body limits
-- Zod validation and ownership checks
-- 5xx responses hide internal details
-- CSV formula neutralization
-- `npm audit` and `npm audit --omit=dev` reported 0 vulnerabilities
-- `.env` files are gitignored
+## 10. README compliance
 
-## 11. Git commit history
+The README includes the project description, features, technologies, architecture, setup, run instructions, screenshots, genuine Code0 experience and the Code0 activities. No live deployment URL is claimed.
 
-This report is updated before the latest commits. See `git log` for the final history after push.
+## 11. Latest GitHub commit
 
-## 12. GitHub repository URL
+This report is updated before the Activity 4, Activity 5 and documentation commits. See `git log` after push for the final hash.
 
-https://github.com/Shr3yashDalvi/ApplyTrack
+## 12. GitHub Actions result
 
-## 13. Deployment URL
+The previous `e22f157` CI run succeeded. The result for the new commits is recorded after push.
 
-Not deployed.
+## 13. Remaining limitations
 
-## 14. Known limitations
+- Sequential application deletion is not a full transaction.
+- Logout revokes every session for the account.
+- Registration still returns `EMAIL_IN_USE`.
+- Activity 3 remains a partially preserved review.
+- Candidate independent verification is pending.
+- Live deployment is optional and unavailable.
+- Local MongoDB listens on `127.0.0.1` without authentication.
 
-See `docs/known-limitations.md`.
+## 14. Exact remaining manual actions
 
-## 15. Pending human activities
+1. Complete the candidate verification checklist.
+2. Review the Code0 log and source changes.
+3. Re-run tests if any local change is made after that review.
+4. Send the submission email only after candidate verification.
 
-- Independently verify Activities 1 and 2
-- Recover or paste the complete Activity 3 Code0 report if the employer still requires it
-- Complete Activities 4 and 5 if they remain mandatory
-- Start local `mongod` if persistent development data must be rechecked
-- Provide Atlas/Render/Vercel credentials if live deployment is required
-- Review and send the submission email only after the remaining assessment requirements are satisfied
+## 15. Final candidate verification checklist
 
-## 16. Exact commands to run locally
+1. Start the app with `npm run dev` and open http://localhost:5173.
+2. Register or sign in, then create an application and change its status.
+3. Delete an application and confirm linked interviews and reminders disappear.
+4. Change a password in one browser and confirm another session is signed out.
+5. Log out and confirm a protected page returns to login.
+6. Confirm another user cannot see your applications or CSV rows.
+7. Export CSV and confirm the download works.
+8. Open analytics and confirm the counts match your fictional records.
+9. Read `deleteApplication`, `errorHandler.js` and the session-expiry client code.
+10. Review `docs/code0-development-log.md` and distinguish Code0 findings from Cursor implementation.
+11. Run `npm run test:server`, `npm run test:client`, `npm run lint` and `npm run build`.
 
-```bash
-npm install
-npm run dev
-npm test
-npm run lint
-npm run build
-```
+Implementation decisions in simple words:
 
-## 17. Code0 activities that still require verification
+- Child records are deleted before the parent so a failed child delete cannot leave interviews or reminders without an application.
+- Password change and logout increase a session version number, so old cookies stop working.
+- A 500 response never returns the internal database or network error code.
+- If the API says the session is gone, the React app forgets the user and returns to login.
+- CSV export errors are read out of the Blob so the real API message can be shown.
 
-- Activity 1: implemented, candidate verification pending
-- Activity 2: implemented, candidate verification pending
-- Activity 3: partial
-- Activity 4: not completed
-- Activity 5: not completed
+## 16. Final submission email draft
 
-See `docs/code0-development-log.md`.
-
-## 18. Interview preparation summary
-
-See `docs/interview-preparation.md`.
-
-## 19. Submission email draft
-
-See the draft below. Do not send it until the remaining assessment requirements and candidate verification are complete.
+Do not send this email until candidate verification is complete.
 
 To: career@frigga.cloud  
 Subject: Software Developer Intern Assessment Submission | Shreyash Prabhakar Dalvi
@@ -125,13 +120,21 @@ Dear Hiring Team,
 
 Thank you for the opportunity to complete the Software Developer Intern assessment.
 
-I built ApplyTrack, a MERN job application management platform. The application uses React, Node.js, Express and MongoDB, and includes authentication, application tracking, a status board, interview scheduling, reminders, analytics, automated tests and documentation.
+I built ApplyTrack, a MERN job application management platform. The application uses React, Node.js, Express and MongoDB. It includes registration and login, application tracking, status history, a Kanban board, interview scheduling, reminders, analytics, CSV export, automated tests and documentation.
 
 Repository: https://github.com/Shr3yashDalvi/ApplyTrack
 
-A live demonstration URL is not available yet. The repository README includes local setup instructions and screenshots captured from the running application.
+I used Code0 for genuine source reviews of database deletion, API security, frontend quality, error handling and test coverage. Code0 inspected the code and returned findings. I then implemented and verified the accepted changes. Activity 3 is documented as a partial review because the complete original transcript is unavailable. Activities 1, 2, 4 and 5 have complete review records.
 
-I will describe Code0 usage only after completing and verifying the required extension activities.
+Final automated results:
+
+- Backend: 72 tests passed
+- Frontend: 23 tests passed
+- Lint: 0 errors, 0 warnings
+- Production build: passed
+- Dependency audits: 0 vulnerabilities
+
+The README includes local setup instructions and screenshots captured from the running application. A live demonstration URL is not available.
 
 Regards,  
 Shreyash Prabhakar Dalvi

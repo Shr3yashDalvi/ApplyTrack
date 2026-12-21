@@ -13,9 +13,9 @@ CodeZero was not invoked during this implementation pass, and no additional Code
 | --- | --- | --- |
 | 1. Database architecture and data integrity | Implemented from genuine Code0 findings | Sequential cascade deletion and regression tests added. Candidate verification pending. |
 | 2. API security and authentication | Implemented from genuine Code0 findings | Confirmed findings were validated against source, then fixed. Candidate verification pending. |
-| 3. Frontend quality and testing | Partial | The complete genuine Activity 3 report is not stored in this repository. Surviving findings from the earlier truncated report were validated. Additional frontend work is labeled Cursor-assisted. |
-| 4. Debugging or error-handling improvement | Not completed | Not marked done. |
-| 5. Automated test development and edge-case review | Not completed | Not marked done. |
+| 3. Frontend quality and testing | Partial | The complete genuine Activity 3 report is not stored in this repository. Surviving findings were validated and implemented or rejected with evidence. |
+| 4. Debugging or error-handling improvement | Implemented from genuine Code0 findings | 5xx codes, mid-session 401 handling and CSV Blob errors were fixed. Candidate verification pending. |
+| 5. Automated test development and edge-case review | Implemented from genuine Code0 findings | Four coverage-gap tests were added after validating the expected analytics rules. Candidate verification pending. |
 
 ## Activity 1 — Database architecture and data integrity
 
@@ -184,8 +184,7 @@ npm run test:client
 
 ### Actual results
 
-- Backend: 9 files, 65 tests passed
-- Frontend: 9 files, 14 tests passed
+The Activity 2 verification pass recorded 65 backend tests and 14 frontend tests. Later Activity 4 and 5 work raised those counts; see the final verification section below.
 
 New security coverage includes placeholder-secret rejection, production cookie rejection, trust-proxy defaults, login password length, unknown-email login response, logout of all sessions, password-change revocation of other sessions, HS256 enforcement, database-failure versus JWT-failure distinction, hidden 5xx details, path-free 404s, and CSRF comparison helpers.
 
@@ -204,15 +203,15 @@ Pending. The candidate previously observed 46 passing backend tests on the earli
 
 ### Original genuine review
 
-Activity 3 was performed through CodeZero, but the complete report is not stored in the project documentation. An earlier prompt contained a truncated Activity 3 report. The surviving text included these findings and recommendations:
+Activity 3 was performed through CodeZero, but the complete original frontend review transcript is unavailable. The surviving genuine findings are:
 
-- Board empty state ignores active search/priority filters.
-- Interview scheduling hides application-list load failures.
-- Applications list tests omit pagination. The same finding also said status-update tests were unconfirmed.
-- Associate every `FieldError` with its control.
-- Align interview empty/error handling with the applications list.
+- Board filtered empty-state message.
+- Interview application-option loading and error handling.
+- Applications pagination test coverage.
+- FieldError accessibility associations.
+- Suggested status-update test, rejected because `statusUpdate.test.jsx` already covered the behaviour.
 
-The missing opening findings were not reconstructed.
+Missing findings 1 and 2 from the truncated transcript were not invented. Activity 3 is included as an additional partially preserved review. Activities 1, 2, 4 and 5 provide four complete review records.
 
 ### Findings validated against source
 
@@ -278,9 +277,7 @@ npm run build
 
 ### Actual results
 
-- Frontend: 9 files, 14 tests passed
-- Lint: 0 errors, 0 warnings
-- Production build: succeeded
+The Activity 3 verification pass recorded 14 frontend tests. Later Activity 4 frontend tests raised that count; see the final verification section below.
 
 ### Remaining limitations
 
@@ -292,12 +289,182 @@ Pending.
 
 ## Activity 4 — Debugging or error-handling improvement
 
-Not completed. No genuine Activity 4 Code0 report is recorded here.
+### Original genuine review
+
+Code0 reviewed `errorHandler.js`, `auth.js`, the frontend API client and related error-handling utilities at commit `e22f157`. It identified three remaining issues. Code0 inspected source only. It did not modify files or execute tests.
+
+Prompt summary: inspect ApplyTrack error handling for 5xx leakage, mid-session authentication expiry and CSV export error messages, then propose the smallest safe changes.
+
+### Source files inspected
+
+- `server/src/middleware/errorHandler.js`
+- `server/src/middleware/auth.js`
+- `client/src/api/client.js`
+- `client/src/hooks/useAuth.jsx`
+- `client/src/routes/ProtectedRoute.jsx`
+- `client/src/api/applications.js`
+- `client/src/lib/utils.js`
+- `client/src/pages/ApplicationsPage.jsx`
+
+### Genuine findings
+
+1. 5xx responses hid messages and details, but `err.code` could still expose Node.js or MongoDB codes such as `ECONNREFUSED`.
+2. Expired or revoked JWT sessions could leave the authenticated React user state active after protected API requests returned 401.
+3. CSV export used `responseType: 'blob'`, so JSON error bodies inside a Blob were unreadable to `getErrorMessage`.
+
+### How Code0 helped
+
+Code0 identified the three remaining error-handling gaps from source inspection. Cursor validated each finding against the current files and implemented the accepted changes.
+
+### Recommendations accepted or rejected
+
+Accepted:
+
+- Always return `INTERNAL_SERVER_ERROR` for 5xx responses.
+- Preserve operational 4xx codes and validation errors.
+- Keep internal diagnostics in server-side logs only.
+- Handle authenticated-request 401 responses centrally.
+- Clear stale auth state, CSRF tokens and user-specific query caches.
+- Redirect through the existing protected-route login transition.
+- Skip session expiry handling for login and register 401 responses.
+- Parse JSON Blob export errors and preserve successful CSV downloads.
+
+Rejected:
+
+- Changing password-change session reissue behaviour. Successful password changes still keep the current session.
+
+### Technical reasoning
+
+Internal error codes are useful in logs and unsafe in client payloads. A 401 on login means invalid credentials, while a 401 on a protected request means the session is gone. Blob responses hide JSON unless the client reads the Blob text first.
+
+### Actual implementation
+
+Cursor implemented the accepted recommendations.
+
+- `errorHandler.js` now forces `INTERNAL_SERVER_ERROR` for every 5xx response.
+- The API client parses Blob error bodies, clears CSRF state and notifies a session-expiry handler on non-login 401 responses.
+- `AuthProvider` clears the user, CSRF token and React Query cache once per expiry.
+- Query retries skip 401 responses.
+- Login and register 401 responses remain form errors.
+
+### Files changed
+
+- `server/src/middleware/errorHandler.js`
+- `server/tests/unit/errorHandler.test.js`
+- `client/src/api/client.js`
+- `client/src/api/session.js`
+- `client/src/hooks/useAuth.jsx`
+- `client/src/lib/queryClient.js`
+- `client/src/lib/utils.js`
+- `client/src/App.jsx`
+- `client/src/tests/sessionExpiry.test.jsx`
+- `client/src/tests/apiErrors.test.js`
+- `client/src/tests/authForms.test.jsx`
+- `client/src/tests/applicationsPage.test.jsx`
+
+### Verification commands
+
+```bash
+npm run test:server
+npm run test:client
+```
+
+### Actual results
+
+See the final verification section. New coverage includes sanitized 5xx codes, revoked-session UI clearing, protected-route redirect, invalid login remaining a form error, single session-expiry handling, CSV download success and CSV API error messages.
+
+### Remaining limitations
+
+- Session expiry is handled in the browser. Other tabs clear on their next 401 response.
+- Login 401 responses are intentionally excluded from session-expiry handling.
+
+### Candidate verification status
+
+Pending.
 
 ## Activity 5 — Automated test development and edge-case review
 
-Not completed. Tests added in this pass support Activities 1–3 and Cursor-assisted fixes. They are not claimed as a completed Activity 5 Code0 review.
+### Original genuine review
+
+Code0 reviewed existing application, authentication, analytics and frontend tests and identified four coverage gaps. These were missing regression tests, not confirmed existing vulnerabilities. Code0 inspected source only and did not execute tests.
+
+Prompt summary: add isolation, status-endpoint, upcoming-interview and conversion-metric tests after validating the expected product rules.
+
+### Source files inspected
+
+- `server/src/services/applicationService.js`
+- `server/src/routes/applicationRoutes.js`
+- `server/src/services/analyticsService.js`
+- `server/src/config/constants.js`
+- `server/tests/integration/applications.test.js`
+- `server/tests/integration/analytics.test.js`
+
+### Genuine findings
+
+1. Collection-level list and CSV isolation lacked a dedicated two-user test.
+2. The dedicated `PATCH /applications/:id/status` endpoint lacked a dedicated persistence, history and cross-user test.
+3. Upcoming interview analytics lacked fixtures for completed, past and other-user interviews.
+4. Assessment and Withdrawn conversion metrics lacked a dedicated fixture.
+
+### How Code0 helped
+
+Code0 identified the missing regression coverage. Cursor validated each expectation against the current services and documented analytics rules before adding tests.
+
+### Recommendations accepted or rejected
+
+Accepted all four tests after validation:
+
+- Saved is excluded from submitted applications.
+- Active statuses are Applied, Assessment, Interview and Offer.
+- Interview conversion counts Interview, Offer and Accepted over submitted applications.
+- Offer conversion counts Offer and Accepted over submitted applications.
+- Upcoming interviews count future Scheduled or Rescheduled interviews for the current user only.
+
+No business-logic change was required. The new tests passed against the existing implementation.
+
+### Actual implementation
+
+Cursor added the regression tests. No analytics or ownership logic was changed.
+
+### Files changed
+
+- `server/tests/integration/applications.test.js`
+- `server/tests/integration/analytics.test.js`
+
+### Verification commands
+
+```bash
+npm run test:server
+```
+
+### Actual results
+
+The new tests passed. User B cannot see user A's list or CSV data. The status endpoint persists history and returns 404 for another user. Upcoming interviews equal 2 for the fixture owner. Assessment/Withdrawn metrics matched the documented rules: total 5, submitted 4, active 3, interview conversion 50%, offer conversion 25%, denominator 4.
+
+### Remaining limitations
+
+These tests close the identified coverage gaps. They do not replace candidate workflow verification.
+
+### Candidate verification status
+
+Pending.
+
+## Final verification
+
+Run on 21 December 2026:
+
+```text
+Backend:  Test Files  9 passed (9)   Tests  72 passed (72)
+Frontend: Test Files  11 passed (11) Tests  23 passed (23)
+Lint:     0 errors, 0 warnings
+Build:    client production build succeeded
+Audit:    0 vulnerabilities
+Audit omit=dev: 0 vulnerabilities
+```
+
+Persistent local MongoDB was restarted from the existing `.data/mongodb` directory using the cached MongoDB 7.0.14 binary. The API started against `mongodb://127.0.0.1:27017/applytrack` and the previously stored fictional records were still present.
 
 ## Assessment note
 
-The application should not be described as fully submission-ready until the remaining Code0 requirements, Activities 4 and 5 if still required, and candidate independent verification are satisfied.
+Activities 1, 2, 4 and 5 have genuine review records and Cursor-assisted implementations. Activity 3 remains a partially preserved review. Candidate independent verification is still pending, so the assessment should not be described as fully submission-ready until that review is done.
+
