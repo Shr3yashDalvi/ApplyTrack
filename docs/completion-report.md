@@ -68,13 +68,15 @@ The README includes the project description, features, technologies, architectur
 - `661cc2c` — Activity 5 regression tests
 - `b296a2d` — `docs: record Activities 3 to 5, verification results, and submission notes`
 - `7e6fc76` — `docs: record confirmed GitHub commit and Actions result`
+- `739215c` — `docs: record latest GitHub commit and successful CI`
 
-Local `HEAD` and `origin/main` both resolved to `7e6fc7634453fa1173db912a294a51952da0746a` after that push. A later report-only commit may exist after this file records that result. Confirm the current HEAD with `git rev-parse HEAD`.
+Local `HEAD` and `origin/main` both resolved to `739215c45bae81bb5179446423638c8119076d8d` after that push.
 
 ## 12. GitHub Actions result
 
 - CI for `b296a2d`: completed / success — https://github.com/Shr3yashDalvi/ApplyTrack/actions/runs/50735614678
 - CI for `7e6fc76`: completed / success — https://github.com/Shr3yashDalvi/ApplyTrack/actions/runs/50736005917
+- CI for `739215c`: completed / success — https://github.com/Shr3yashDalvi/ApplyTrack/actions/runs/50736269418
 
 ## 13. Remaining limitations
 
