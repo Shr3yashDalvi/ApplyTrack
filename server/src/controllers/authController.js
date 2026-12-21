@@ -9,6 +9,7 @@ import {
   loginUser,
   publicUser,
   registerUser,
+  revokeUserSessions,
   updateProfile,
 } from '../services/authService.js';
 
@@ -48,7 +49,9 @@ export const login = asyncHandler(async (req, res) => {
   });
 });
 
-export const logout = asyncHandler(async (_req, res) => {
+export const logout = asyncHandler(async (req, res) => {
+  // Logout revokes every outstanding JWT for this user, including other devices.
+  await revokeUserSessions(req.userId);
   clearAuthCookies(res);
   return sendSuccess(res, {
     data: {},
@@ -72,9 +75,10 @@ export const patchProfile = asyncHandler(async (req, res) => {
 });
 
 export const patchPassword = asyncHandler(async (req, res) => {
-  await changePassword(req.userId, req.body);
+  const user = await changePassword(req.userId, req.body);
+  const session = issueSession(res, user);
   return sendSuccess(res, {
-    data: {},
+    data: session,
     message: 'Password updated',
   });
 });

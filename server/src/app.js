@@ -17,7 +17,7 @@ import userRoutes from './routes/userRoutes.js';
 export function createApp() {
   const app = express();
 
-  app.set('trust proxy', 1);
+  app.set('trust proxy', env.trustProxy ? 1 : false);
   app.disable('x-powered-by');
 
   app.use(

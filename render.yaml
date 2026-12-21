@@ -15,3 +15,5 @@ services:
         value: true
       - key: COOKIE_SAME_SITE
         value: none
+      - key: TRUST_PROXY
+        value: true

@@ -24,3 +24,15 @@ export const authRateLimiter = rateLimit({
     code: 'AUTH_RATE_LIMITED',
   },
 });
+
+export const passwordRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: env.isTest ? 10_000 : 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many password change attempts. Please try again later.',
+    code: 'PASSWORD_RATE_LIMITED',
+  },
+});

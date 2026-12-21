@@ -5,6 +5,7 @@ const passwordSchema = z
   .string()
   .min(8, 'Password must be at least 8 characters')
   .max(72, 'Password must be at most 72 characters')
+  .refine((value) => Buffer.byteLength(value, 'utf8') <= 72, 'Password must be at most 72 bytes')
   .regex(/[A-Z]/, 'Password must include an uppercase letter')
   .regex(/[a-z]/, 'Password must include a lowercase letter')
   .regex(/[0-9]/, 'Password must include a number');
@@ -17,7 +18,11 @@ export const registerSchema = z.object({
 
 export const loginSchema = z.object({
   email: z.email().transform((value) => value.toLowerCase()),
-  password: z.string().min(1, 'Password is required'),
+  password: z
+    .string()
+    .min(1, 'Password is required')
+    .max(72, 'Password must be at most 72 characters')
+    .refine((value) => Buffer.byteLength(value, 'utf8') <= 72, 'Password must be at most 72 bytes'),
 });
 
 export const updateProfileSchema = z
@@ -34,6 +39,10 @@ export const updateProfileSchema = z
   });
 
 export const changePasswordSchema = z.object({
-  currentPassword: z.string().min(1, 'Current password is required'),
+  currentPassword: z
+    .string()
+    .min(1, 'Current password is required')
+    .max(72, 'Password must be at most 72 characters')
+    .refine((value) => Buffer.byteLength(value, 'utf8') <= 72, 'Password must be at most 72 bytes'),
   newPassword: passwordSchema,
 });

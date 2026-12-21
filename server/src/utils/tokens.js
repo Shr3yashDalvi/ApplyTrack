@@ -8,14 +8,29 @@ export function signAccessToken(user) {
     {
       sub: user._id.toString(),
       email: user.email,
+      tv: user.tokenVersion ?? 0,
     },
     env.jwtSecret,
-    { expiresIn: env.jwtExpiresIn },
+    { expiresIn: env.jwtExpiresIn, algorithm: 'HS256' },
   );
 }
 
 export function verifyAccessToken(token) {
-  return jwt.verify(token, env.jwtSecret);
+  return jwt.verify(token, env.jwtSecret, { algorithms: ['HS256'] });
+}
+
+export function csrfTokensMatch(cookieToken, headerToken) {
+  if (typeof cookieToken !== 'string' || typeof headerToken !== 'string') {
+    return false;
+  }
+
+  const cookieBuffer = Buffer.from(cookieToken);
+  const headerBuffer = Buffer.from(headerToken);
+  if (cookieBuffer.length !== headerBuffer.length) {
+    return false;
+  }
+
+  return crypto.timingSafeEqual(cookieBuffer, headerBuffer);
 }
 
 export function createCsrfToken() {

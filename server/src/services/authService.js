@@ -4,6 +4,22 @@ import { User } from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
 import { createCsrfToken, setAuthCookies, signAccessToken } from '../utils/tokens.js';
 
+let dummyPasswordHashPromise;
+
+function getDummyPasswordHash() {
+  if (!dummyPasswordHashPromise) {
+    dummyPasswordHashPromise = bcrypt.hash('TimingSafeDummy1', BCRYPT_ROUNDS);
+  }
+  return dummyPasswordHashPromise;
+}
+
+function sessionUser(user) {
+  return {
+    ...publicUser(user),
+    tokenVersion: user.tokenVersion ?? 0,
+  };
+}
+
 function publicUser(user) {
   return {
     id: user._id.toString(),
@@ -23,12 +39,13 @@ export async function registerUser({ name, email, password }) {
 
   const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
   const user = await User.create({ name, email, passwordHash });
-  return publicUser(user);
+  return sessionUser(user);
 }
 
 export async function loginUser({ email, password }) {
   const user = await User.findOne({ email }).select('+passwordHash');
   if (!user) {
+    await bcrypt.compare(password, await getDummyPasswordHash());
     throw new AppError('Invalid email or password', 401, 'INVALID_CREDENTIALS');
   }
 
@@ -37,14 +54,20 @@ export async function loginUser({ email, password }) {
     throw new AppError('Invalid email or password', 401, 'INVALID_CREDENTIALS');
   }
 
-  return publicUser(user);
+  return sessionUser(user);
 }
 
 export function issueSession(res, user) {
-  const token = signAccessToken({ _id: user.id, email: user.email });
+  const token = signAccessToken({
+    _id: user.id,
+    email: user.email,
+    tokenVersion: user.tokenVersion ?? 0,
+  });
   const csrfToken = createCsrfToken();
   setAuthCookies(res, token, csrfToken);
-  return { user, csrfToken };
+  const safeUser = { ...user };
+  delete safeUser.tokenVersion;
+  return { user: safeUser, csrfToken };
 }
 
 export async function updateProfile(userId, payload) {
@@ -71,7 +94,13 @@ export async function changePassword(userId, { currentPassword, newPassword }) {
   }
 
   user.passwordHash = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
+  user.tokenVersion = (user.tokenVersion ?? 0) + 1;
   await user.save();
+  return sessionUser(user);
+}
+
+export async function revokeUserSessions(userId) {
+  await User.findByIdAndUpdate(userId, { $inc: { tokenVersion: 1 } });
 }
 
 export { publicUser };

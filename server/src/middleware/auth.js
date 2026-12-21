@@ -16,17 +16,30 @@ export async function authenticate(req, _res, next) {
       throw unauthorized();
     }
 
-    const payload = verifyAccessToken(token);
+    let payload;
+    try {
+      payload = verifyAccessToken(token);
+    } catch (error) {
+      if (error.name === 'TokenExpiredError') {
+        throw unauthorized('Session expired');
+      }
+      throw unauthorized('Invalid or expired session');
+    }
+
     const user = await User.findById(payload.sub);
 
     if (!user) {
       throw unauthorized('Account no longer exists');
     }
 
+    if ((payload.tv ?? 0) !== (user.tokenVersion ?? 0)) {
+      throw unauthorized('Session is no longer valid');
+    }
+
     req.user = user;
     req.userId = user._id;
     next();
   } catch (error) {
-    next(error.statusCode ? error : unauthorized('Invalid or expired session'));
+    next(error);
   }
 }

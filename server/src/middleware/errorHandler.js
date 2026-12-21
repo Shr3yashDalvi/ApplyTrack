@@ -1,8 +1,8 @@
 import { env } from '../config/env.js';
 import { sendError } from '../utils/apiResponse.js';
 
-export function notFoundHandler(req, _res, next) {
-  const error = new Error(`Route ${req.method} ${req.originalUrl} not found`);
+export function notFoundHandler(_req, _res, next) {
+  const error = new Error('Route not found');
   error.statusCode = 404;
   error.code = 'ROUTE_NOT_FOUND';
   next(error);
@@ -46,11 +46,8 @@ export function errorHandler(err, _req, res, _next) {
   }
 
   const statusCode = err.statusCode || 500;
-  const isOperational = err.isOperational || statusCode < 500;
   const message =
-    statusCode >= 500 && env.isProduction && !isOperational
-      ? 'An unexpected error occurred'
-      : err.message || 'An unexpected error occurred';
+    statusCode >= 500 ? 'An unexpected error occurred' : err.message || 'An unexpected error occurred';
 
   if (!env.isTest && statusCode >= 500) {
     console.error(err);
@@ -60,6 +57,6 @@ export function errorHandler(err, _req, res, _next) {
     statusCode,
     message,
     code: err.code || (statusCode >= 500 ? 'INTERNAL_SERVER_ERROR' : 'REQUEST_ERROR'),
-    details: err.details,
+    details: statusCode >= 500 ? undefined : err.details,
   });
 }
