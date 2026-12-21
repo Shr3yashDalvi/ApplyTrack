@@ -349,4 +349,56 @@ describe('Applications API', () => {
     expect(response.headers['content-type']).toContain('text/csv');
     expect(response.text).toContain('Northwind Labs');
   });
+
+  it('hides another user\'s applications from list and CSV export', async () => {
+    const owner = await authenticatedAgent('owner@example.com');
+    await createApplication(owner.agent, owner.csrfToken, {
+      company: 'Owner Secret Co',
+      jobTitle: 'Private Role',
+      notes: 'Owner private notes',
+    });
+
+    const other = await authenticatedAgent('other@example.com');
+    const list = await other.agent.get('/api/v1/applications');
+    expect(list.status).toBe(200);
+    expect(list.body.data.applications).toHaveLength(0);
+    expect(JSON.stringify(list.body)).not.toContain('Owner Secret Co');
+    expect(JSON.stringify(list.body)).not.toContain('Owner private notes');
+
+    const exported = await other.agent.get('/api/v1/applications/export');
+    expect(exported.status).toBe(200);
+    expect(exported.text).not.toContain('Owner Secret Co');
+    expect(exported.text).not.toContain('Private Role');
+    expect(exported.text).not.toContain('Owner private notes');
+  });
+
+  it('updates status through the dedicated endpoint and records history', async () => {
+    const owner = await authenticatedAgent('owner@example.com');
+    const created = await createApplication(owner.agent, owner.csrfToken, { status: 'Applied' });
+    const id = created.body.data.application.id;
+
+    const updated = await owner.agent
+      .patch(`/api/v1/applications/${id}/status`)
+      .set('x-csrf-token', owner.csrfToken)
+      .send({ status: 'Interview' });
+
+    expect(updated.status).toBe(200);
+    expect(updated.body.data.application.status).toBe('Interview');
+    expect(updated.body.data.application.statusHistory).toHaveLength(2);
+    expect(updated.body.data.application.statusHistory[1]).toMatchObject({
+      previousStatus: 'Applied',
+      newStatus: 'Interview',
+    });
+
+    const other = await authenticatedAgent('other@example.com');
+    const hijack = await other.agent
+      .patch(`/api/v1/applications/${id}/status`)
+      .set('x-csrf-token', other.csrfToken)
+      .send({ status: 'Rejected' });
+    expect(hijack.status).toBe(404);
+
+    const unchanged = await owner.agent.get(`/api/v1/applications/${id}`);
+    expect(unchanged.body.data.application.status).toBe('Interview');
+    expect(unchanged.body.data.application.statusHistory).toHaveLength(2);
+  });
 });

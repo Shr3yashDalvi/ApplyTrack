@@ -114,4 +114,78 @@ describe('Analytics API', () => {
     const overview = await other.agent.get('/api/v1/analytics/overview');
     expect(overview.body.data.totalApplications).toBe(0);
   });
+
+  it('counts only future scheduled or rescheduled interviews for the current user', async () => {
+    const owner = await authenticatedAgent('owner@example.com');
+    const ownerApp = await createApplication(owner.agent, owner.csrfToken, { jobTitle: 'Owner Role' });
+    const ownerApplicationId = ownerApp.body.data.application.id;
+    const future = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+    const laterFuture = new Date(Date.now() + 8 * 24 * 60 * 60 * 1000).toISOString();
+    const past = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+
+    await owner.agent.post('/api/v1/interviews').set('x-csrf-token', owner.csrfToken).send({
+      applicationId: ownerApplicationId,
+      scheduledAt: future,
+      round: 'Round 1',
+      type: 'Technical',
+      status: 'Scheduled',
+    });
+    await owner.agent.post('/api/v1/interviews').set('x-csrf-token', owner.csrfToken).send({
+      applicationId: ownerApplicationId,
+      scheduledAt: laterFuture,
+      round: 'Round 2',
+      type: 'HR',
+      status: 'Rescheduled',
+    });
+    await owner.agent.post('/api/v1/interviews').set('x-csrf-token', owner.csrfToken).send({
+      applicationId: ownerApplicationId,
+      scheduledAt: future,
+      round: 'Round 3',
+      type: 'Technical',
+      status: 'Completed',
+    });
+    await owner.agent.post('/api/v1/interviews').set('x-csrf-token', owner.csrfToken).send({
+      applicationId: ownerApplicationId,
+      scheduledAt: past,
+      round: 'Round 4',
+      type: 'Technical',
+      status: 'Scheduled',
+    });
+
+    const other = await authenticatedAgent('other@example.com');
+    const otherApp = await createApplication(other.agent, other.csrfToken, { jobTitle: 'Other Role' });
+    await other.agent.post('/api/v1/interviews').set('x-csrf-token', other.csrfToken).send({
+      applicationId: otherApp.body.data.application.id,
+      scheduledAt: future,
+      round: 'Round 1',
+      type: 'Technical',
+      status: 'Scheduled',
+    });
+
+    const ownerOverview = await owner.agent.get('/api/v1/analytics/overview');
+    const otherOverview = await other.agent.get('/api/v1/analytics/overview');
+    expect(ownerOverview.body.data.upcomingInterviews).toBe(2);
+    expect(otherOverview.body.data.upcomingInterviews).toBe(1);
+
+    const empty = await authenticatedAgent('empty@example.com');
+    const emptyOverview = await empty.agent.get('/api/v1/analytics/overview');
+    expect(emptyOverview.body.data.upcomingInterviews).toBe(0);
+  });
+
+  it('calculates assessment and withdrawn conversion metrics from documented rules', async () => {
+    const { agent, csrfToken } = await authenticatedAgent();
+    await createApplication(agent, csrfToken, { status: 'Saved', jobTitle: 'Saved Role' });
+    await createApplication(agent, csrfToken, { status: 'Assessment', jobTitle: 'Assessment Role' });
+    await createApplication(agent, csrfToken, { status: 'Interview', jobTitle: 'Interview Role' });
+    await createApplication(agent, csrfToken, { status: 'Withdrawn', jobTitle: 'Withdrawn Role' });
+    await createApplication(agent, csrfToken, { status: 'Offer', jobTitle: 'Offer Role' });
+
+    const overview = await agent.get('/api/v1/analytics/overview');
+    expect(overview.body.data.totalApplications).toBe(5);
+    expect(overview.body.data.applicationsSubmitted).toBe(4);
+    expect(overview.body.data.activeApplications).toBe(3);
+    expect(overview.body.data.interviewConversionRate).toBe(50);
+    expect(overview.body.data.offerConversionRate).toBe(25);
+    expect(overview.body.data.metrics.interviewConversion.denominator).toBe(4);
+  });
 });
